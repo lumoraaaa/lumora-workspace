@@ -1,0 +1,24 @@
+{
+  "name": "lumora-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter frontend --filter backend dev",
+    "build": "pnpm --recursive --filter frontend --filter backend build",
+    "lint": "pnpm --recursive --filter frontend --filter backend lint",
+    "format": "prettier --write backend/src backend/test backend/prisma.config.ts frontend/app frontend/next.config.ts",
+    "format:check": "prettier --check backend/src backend/test backend/prisma.config.ts frontend/app frontend/next.config.ts",
+    "test": "pnpm --filter backend test",
+    "test:e2e": "pnpm --filter backend test:e2e",
+    "db:generate": "pnpm --filter backend db:generate",
+    "db:migrate": "pnpm --filter backend db:migrate",
+    "infra:up": "docker compose -f infra/compose.yaml up -d",
+    "infra:down": "docker compose -f infra/compose.yaml down"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

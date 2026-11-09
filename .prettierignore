@@ -1,0 +1,4 @@
+backend/src/generated/
+frontend/.next/
+backend/dist/
+node_modules/
