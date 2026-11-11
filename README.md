@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng đặt lịch và quản lý dịch vụ chụp ảnh cho một studio. Phase 0 gồm pnpm workspace, Next.js, NestJS, PostgreSQL, Redis, Prisma và OpenAPI. Chưa có bảng hay API nghiệp vụ; migration đầu tiên sẽ được tạo cùng dữ liệu lõi ở Phase 1.
+Nền tảng dịch vụ chụp ảnh cho một studio. Phase 1 đã có xác thực, phân quyền, cấu hình studio, hồ sơ nhiếp ảnh gia và danh mục/gói chụp. Đặt lịch, thanh toán và album sẽ được triển khai ở các phase sau.
 
 ## Yêu cầu
 
@@ -12,13 +12,25 @@ Nền tảng đặt lịch và quản lý dịch vụ chụp ảnh cho một stu
 
 ```bash
 cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
 pnpm install
 pnpm infra:up
-pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-Frontend: <http://localhost:3100>. API: <http://localhost:3101/api/v1>. Swagger: <http://localhost:3101/api/docs>.
+Frontend: <http://localhost:3100>. API: <http://localhost:3101/api/v1>. Swagger: <http://localhost:3101/api/docs>. Mailpit: <http://localhost:8025>.
+
+Seed tạo studio, danh mục và hai gói công khai. Để tạo tài khoản quản trị local lần đầu:
+
+```bash
+SEED_ADMIN_EMAIL=admin@example.local SEED_ADMIN_PASSWORD='your-strong-password' pnpm db:seed
+```
+
+Khách đăng ký tại `/register`. Admin mời nhiếp ảnh gia ở `/admin/photographers`; thư mời xuất hiện trong Mailpit. Nhiếp ảnh gia đặt mật khẩu qua liên kết trong thư rồi đăng nhập.
+
+Các khu vực Phase 1: `/services` (gói công khai), `/account` (khách hàng), `/staff` (nhiếp ảnh gia), `/admin` (studio, nhân sự và dịch vụ). API dùng access cookie ngắn hạn, refresh cookie xoay vòng và kiểm tra role trên backend.
 
 Kiểm tra dịch vụ:
 
@@ -27,20 +39,21 @@ curl http://localhost:3101/api/v1/health/live
 curl http://localhost:3101/api/v1/health/ready
 ```
 
-`live` kiểm tra tiến trình; `ready` truy vấn PostgreSQL và Redis. Cổng local là 5433 (PostgreSQL) và 6380 (Redis), tránh trùng dịch vụ mặc định trên máy. Cấu hình local chỉ dùng để phát triển; thay mật khẩu, URL và CORS origin khi triển khai.
+`live` kiểm tra tiến trình; `ready` truy vấn PostgreSQL và Redis. Cổng local là 5433 (PostgreSQL), 6380 (Redis), 1025 (SMTP Mailpit). Cấu hình local chỉ dùng để phát triển; thay mật khẩu, JWT secret, URL và CORS origin khi triển khai.
 
 ## Lệnh thường dùng
 
 ```bash
 pnpm build
 pnpm lint
+pnpm format:check
 pnpm test
-pnpm test:e2e  # cần PostgreSQL và Redis đang chạy
+pnpm test:e2e  # cần PostgreSQL, Redis và Mailpit đang chạy
 pnpm db:migrate
 pnpm infra:down
 ```
 
-Prisma schema nằm ở `backend/prisma/schema.prisma`. `pnpm db:migrate` chạy `prisma migrate dev` từ thư mục backend; Phase 0 chưa có model nên chưa tạo migration. Không dùng `db push` cho thay đổi schema cần lưu lại.
+Prisma schema nằm ở `backend/prisma/schema.prisma`, migration trong `backend/prisma/migrations`. Dùng `pnpm db:migrate` cho thay đổi schema cần lưu lịch sử, không dùng `db push`.
 
 ## Git workspace
 
