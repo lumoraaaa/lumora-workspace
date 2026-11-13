@@ -36,6 +36,8 @@ Các khu vực Phase 1: `/services` (gói công khai), `/account` (khách hàng)
 
 Portfolio: `/portfolio` (công khai), `/staff/portfolio` (NAG) và `/admin/portfolio` (duyệt/quản lý). Xem [hướng dẫn module Portfolio](docs/portfolio-module.md) để cấu hình storage và API upload.
 
+Bài viết: `/blog` (công khai) và `/admin/articles` (soạn thảo, xuất bản). Xem [hướng dẫn module bài viết](docs/articles-module.md) để áp dụng migration, sử dụng editor và API ảnh.
+
 Kiểm tra dịch vụ:
 
 ```bash
