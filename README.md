@@ -20,9 +20,9 @@ pnpm db:seed
 pnpm dev
 ```
 
-Frontend: <http://localhost:3100>. API: <http://localhost:3101/api/v1>. Swagger: <http://localhost:3101/api/docs>. Mailpit: <http://localhost:8025>.
+Frontend: <http://localhost:3100>. API: <http://localhost:3101/api/v1>. Swagger: <http://localhost:3101/api/docs>. Mailpit: <http://localhost:8025>. Object storage S3 local: <http://localhost:9000>.
 
-Seed tạo studio, danh mục và hai gói công khai. Để tạo tài khoản quản trị local lần đầu:
+Seed tạo studio, ba danh mục và tám gói công khai với ảnh bìa demo. Để tạo tài khoản quản trị local lần đầu:
 
 ```bash
 SEED_ADMIN_EMAIL=admin@example.local SEED_ADMIN_PASSWORD='your-strong-password' pnpm db:seed
@@ -30,7 +30,11 @@ SEED_ADMIN_EMAIL=admin@example.local SEED_ADMIN_PASSWORD='your-strong-password' 
 
 Khách đăng ký tại `/register`. Admin mời nhiếp ảnh gia ở `/admin/photographers`; thư mời xuất hiện trong Mailpit. Nhiếp ảnh gia đặt mật khẩu qua liên kết trong thư rồi đăng nhập.
 
+Để có dữ liệu Portfolio mẫu trong môi trường local, tạo tài khoản admin trước rồi chạy `pnpm db:seed:portfolio`. Lệnh này tải 29 ảnh vào S3 local và tạo 13 bộ ảnh, 3 NAG mẫu; chạy lại không tạo bản ghi trùng. Xem [hướng dẫn module Portfolio](docs/portfolio-module.md) để cấp mật khẩu tùy chọn cho NAG mẫu. Ảnh demo và nguồn ảnh được ghi tại [docs/demo-image-sources.md](docs/demo-image-sources.md). Nếu frontend không chạy tại `http://localhost:3100`, đặt `SEED_PUBLIC_ORIGIN` khi chạy `pnpm db:seed` để URL ảnh bìa gói chụp trỏ đúng origin.
+
 Các khu vực Phase 1: `/services` (gói công khai), `/account` (khách hàng), `/staff` (nhiếp ảnh gia), `/admin` (studio, nhân sự và dịch vụ). API dùng access cookie ngắn hạn, refresh cookie xoay vòng và kiểm tra role trên backend.
+
+Portfolio: `/portfolio` (công khai), `/staff/portfolio` (NAG) và `/admin/portfolio` (duyệt/quản lý). Xem [hướng dẫn module Portfolio](docs/portfolio-module.md) để cấu hình storage và API upload.
 
 Kiểm tra dịch vụ:
 
@@ -39,7 +43,7 @@ curl http://localhost:3101/api/v1/health/live
 curl http://localhost:3101/api/v1/health/ready
 ```
 
-`live` kiểm tra tiến trình; `ready` truy vấn PostgreSQL và Redis. Cổng local là 5433 (PostgreSQL), 6380 (Redis), 1025 (SMTP Mailpit). Cấu hình local chỉ dùng để phát triển; thay mật khẩu, JWT secret, URL và CORS origin khi triển khai.
+`live` kiểm tra tiến trình; `ready` truy vấn PostgreSQL và Redis. Cổng local là 5433 (PostgreSQL), 6380 (Redis), 1025 (SMTP Mailpit), 9000 (S3Proxy). Cấu hình local chỉ dùng để phát triển; thay mật khẩu, JWT secret, URL và CORS origin khi triển khai.
 
 ## Lệnh thường dùng
 
@@ -54,6 +58,13 @@ pnpm infra:down
 ```
 
 Prisma schema nằm ở `backend/prisma/schema.prisma`, migration trong `backend/prisma/migrations`. Dùng `pnpm db:migrate` cho thay đổi schema cần lưu lịch sử, không dùng `db push`.
+
+## Tài liệu thiết kế đầy đủ
+
+- [SRS Lumora](docs/SRS-Lumora.md): yêu cầu, luồng nghiệp vụ, quy tắc, phân quyền và kiểm thử nghiệm thu cho toàn sản phẩm.
+- [Báo cáo thiết kế hệ thống](docs/bao-cao-thiet-ke-he-thong.md): kiến trúc, use case và lược đồ lớp đầy đủ, kèm giải thích từng use case và lớp.
+- [Nguồn sơ đồ](docs/diagrams/README.md): cách cập nhật và dựng lại bốn hình SVG. Ba sơ đồ chính không chia theo phase.
+- [Phân công song song](docs/phan-cong-song-song.md): hai nhiệm vụ Scheduling và Portfolio, phạm vi bàn giao và cách phối hợp khi merge.
 
 ## Git workspace
 

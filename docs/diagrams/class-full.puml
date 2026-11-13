@@ -1,0 +1,251 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+package "Định danh & studio" #EFF6FF {
+  class User {
+    +id: UUID
+    +email: String
+    +passwordHash: String?
+    +role: UserRole
+    +status: UserStatus
+  }
+  class AuthSession {
+    +id: UUID
+    +userId: UUID
+    +tokenHash: String
+    +expiresAt: DateTime
+    +revokedAt: DateTime?
+  }
+  class AuthToken {
+    +id: UUID
+    +userId: UUID
+    +purpose: TokenPurpose
+    +tokenHash: String
+    +expiresAt: DateTime
+    +usedAt: DateTime?
+  }
+  class PhotographerProfile {
+    +id: UUID
+    +userId: UUID
+    +displayName: String
+    +styles: String[]
+    +isAvailable: Boolean
+  }
+  class StudioSettings {
+    +id: String = "lumora"
+    +name: String
+    +address: String?
+    +contactEmail: String?
+    +openingHours: Json
+    +depositPolicy: String
+    +cancellationPolicy: String
+  }
+}
+package "Danh mục & portfolio" #F0FDF4 {
+  class ServiceCategory {
+    +id: UUID
+    +slug: String
+    +isActive: Boolean
+  }
+  class ServicePackage {
+    +id: UUID
+    +categoryId: UUID
+    +slug: String
+    +priceVnd: Int
+    +durationMinutes: Int
+    +depositPercent: Int
+    +deliveredPhotoCount: Int
+    +editedPhotoCount: Int
+    +status: PackageStatus
+  }
+  class ServiceAddon {
+    +id: UUID
+    +name: String
+    +priceVnd: Int
+    +isActive: Boolean
+  }
+  class PackageAddon {
+    +packageId: UUID
+    +addonId: UUID
+  }
+  class Portfolio {
+    +id: UUID
+    +photographerId: UUID?
+    +title: String
+    +status: PortfolioStatus
+  }
+  class PortfolioPhoto {
+    +id: UUID
+    +portfolioId: UUID
+    +objectKey: String
+    +sortOrder: Int
+    +status: PortfolioPhotoStatus
+  }
+}
+package "Lịch & booking" #FFF7ED {
+  class WorkingSchedule {
+    +id: UUID
+    +photographerId: UUID
+    +weekday: Int
+    +startTime: Time
+    +endTime: Time
+  }
+  class ScheduleException {
+    +id: UUID
+    +photographerId: UUID
+    +startAt: DateTime
+    +endAt: DateTime
+    +kind: ExceptionKind
+  }
+  class Booking {
+    +id: UUID
+    +customerId: UUID
+    +packageId: UUID
+    +startAt: DateTime
+    +endAt: DateTime
+    +location: String
+    +customerNote: String?
+    +status: BookingStatus
+    +idempotencyKey: String
+    +holdExpiresAt: DateTime?
+    +priceSnapshotVnd: Int
+    +depositSnapshotVnd: Int
+    +deliveredPhotoCountSnapshot: Int
+    +editedPhotoCountSnapshot: Int
+    +policySnapshot: Json
+  }
+  class BookingAddon {
+    +bookingId: UUID
+    +addonId: UUID
+    +quantity: Int
+    +priceSnapshotVnd: Int
+  }
+  class BookingAssignment {
+    +bookingId: UUID
+    +photographerId: UUID
+    +assignedAt: DateTime
+  }
+  class BookingStatusHistory {
+    +id: UUID
+    +bookingId: UUID
+    +changedById: UUID
+    +fromStatus: BookingStatus
+    +toStatus: BookingStatus
+    +changedAt: DateTime
+    +reason: String?
+  }
+}
+package "Thanh toán" #FEF2F2 {
+  class Payment {
+    +id: UUID
+    +bookingId: UUID
+    +kind: PaymentKind
+    +amountVnd: Int
+    +status: PaymentStatus
+    +providerRef: String?
+  }
+  class PaymentTransaction {
+    +id: UUID
+    +paymentId: UUID
+    +providerEventId: String
+    +amountVnd: Int
+    +verifiedAt: DateTime
+  }
+}
+package "Album & hậu mãi" #FDF4FF {
+  class Album {
+    +id: UUID
+    +bookingId: UUID
+    +status: AlbumStatus
+  }
+  class Photo {
+    +id: UUID
+    +albumId: UUID
+    +objectKey: String
+    +kind: PhotoKind
+    +mimeType: String
+    +sizeBytes: Int
+  }
+  class PhotoSelection {
+    +photoId: UUID
+    +customerId: UUID
+    +selectedAt: DateTime
+    +requiresEdit: Boolean
+  }
+  class PhotoRevisionRequest {
+    +id: UUID
+    +photoId: UUID
+    +customerId: UUID
+    +roundNumber: Int
+    +note: String
+    +status: RevisionStatus
+  }
+  class Review {
+    +id: UUID
+    +bookingId: UUID
+    +rating: Int
+    +comment: String?
+    +status: ReviewStatus
+  }
+  class SupportTicket {
+    +id: UUID
+    +customerId: UUID
+    +bookingId: UUID?
+    +status: TicketStatus
+  }
+}
+package "Thông báo, AI & audit" #F8FAFC {
+  class Notification {
+    +id: UUID
+    +userId: UUID
+    +type: String
+    +payload: Json
+    +readAt: DateTime?
+  }
+  class AiAnalysis {
+    +id: UUID
+    +userId: UUID?
+    +kind: AiKind
+    +sourceRef: String?
+    +result: Json
+    +costVnd: Int?
+  }
+  class AuditLog {
+    +id: UUID
+    +actorUserId: UUID?
+    +action: String
+    +entityRef: String
+    +requestId: String?
+    +createdAt: DateTime
+  }
+}
+User "1" -- "0..*" AuthSession
+User "1" -- "0..*" AuthToken
+User "1" -- "0..1" PhotographerProfile
+ServiceCategory "1" -- "0..*" ServicePackage
+ServicePackage "1" -- "0..*" PackageAddon
+ServiceAddon "1" -- "0..*" PackageAddon
+PhotographerProfile "0..1" -- "0..*" Portfolio
+Portfolio "1" -- "0..*" PortfolioPhoto
+PhotographerProfile "1" -- "0..*" WorkingSchedule
+PhotographerProfile "1" -- "0..*" ScheduleException
+User "1" -- "0..*" Booking : khách đặt
+ServicePackage "1" -- "0..*" Booking
+Booking "1" -- "0..*" BookingAddon
+Booking "1" -- "0..*" BookingAssignment
+PhotographerProfile "1" -- "0..*" BookingAssignment
+Booking "1" -- "0..*" BookingStatusHistory
+Booking "1" -- "0..*" Payment
+Payment "1" -- "0..*" PaymentTransaction
+Booking "1" -- "0..1" Album
+Album "1" -- "0..*" Photo
+Photo "1" -- "0..1" PhotoSelection
+Photo "1" -- "0..*" PhotoRevisionRequest
+Booking "1" -- "0..1" Review
+Booking "0..1" -- "0..*" SupportTicket
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+[*] --> PENDING_DEPOSIT : Khách tạo booking / giữ slot
+PENDING_DEPOSIT --> DEPOSIT_PAID : callback cọc hợp lệ
+PENDING_DEPOSIT --> EXPIRED : hold hết hạn
+DEPOSIT_PAID --> CONFIRMED : Admin xác nhận + phân công
+CONFIRMED --> IN_PROGRESS : NAG/Admin bắt đầu
+IN_PROGRESS --> PHOTO_SELECTION : mở album preview
+PHOTO_SELECTION --> EDITING : Khách chốt ảnh
+PHOTO_SELECTION --> DELIVERED : không cần chỉnh sửa
+EDITING --> DELIVERED : bàn giao thành phẩm
+DELIVERED --> COMPLETED : Khách xác nhận / hết hạn nghiệm thu
+PENDING_DEPOSIT --> CANCELLED : Khách/Admin hủy theo chính sách
+DEPOSIT_PAID --> CANCELLED : Khách/Admin hủy theo chính sách
+CONFIRMED --> CANCELLED : Khách/Admin hủy theo chính sách
+CONFIRMED --> RESCHEDULE_REQUESTED : Khách yêu cầu đổi lịch
+DEPOSIT_PAID --> RESCHEDULE_REQUESTED : Khách yêu cầu đổi trước xác nhận
+RESCHEDULE_REQUESTED --> CONFIRMED : Admin duyệt + kiểm tra slot mới
+RESCHEDULE_REQUESTED --> CANCELLED : xử lý theo chính sách
+EXPIRED --> [*]
+CANCELLED --> [*]
+COMPLETED --> [*]
+note right of DEPOSIT_PAID
+PaymentStatus độc lập với BookingStatus.
+Mọi bước chuyển ghi BookingStatusHistory.
+end note
+@enduml

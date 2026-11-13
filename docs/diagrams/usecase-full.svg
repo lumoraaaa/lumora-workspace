@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Lược đồ use case đầy đủ của Lumora với ba tác nhân">
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#0f172a} .title{font-size:30px;font-weight:700}.sub{font-size:16px;fill:#64748b}.role{font-size:22px;font-weight:700}.heading{font-size:19px;font-weight:700}.case{font-size:15px;font-weight:500}.code{font-size:14px;font-weight:700}.small{font-size:13px;fill:#64748b}</style>
+<rect width="1920" height="1080" fill="#ffffff"/>
+<text x="60" y="52" class="title">LUMORA · Lược đồ use case toàn hệ thống</text>
+<text x="60" y="82" class="sub">Một studio · 3 tác nhân nghiệp vụ · 29 use case · Đặc tả sản phẩm hoàn chỉnh</text>
+<rect x="30" y="218" width="1860" height="820" rx="18" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+<rect x="58" y="202" width="325" height="32" fill="#ffffff"/>
+<text x="68" y="226" class="heading">Hệ thống Lumora</text>
+<rect x="45" y="255" width="600" height="754" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="63" y="263" width="564" height="40" rx="9" fill="#2563eb" opacity="0.10"/>
+<text x="79" y="291" class="heading" fill="#2563eb">Khách hàng</text>
+<circle cx="345.0" cy="135" r="18" fill="none" stroke="#2563eb" stroke-width="3"/>
+<line x1="345.0" y1="153" x2="345.0" y2="192" stroke="#2563eb" stroke-width="3"/>
+<line x1="318.0" y1="169" x2="372.0" y2="169" stroke="#2563eb" stroke-width="3"/>
+<line x1="345.0" y1="192" x2="320.0" y2="215" stroke="#2563eb" stroke-width="3"/>
+<line x1="345.0" y1="192" x2="370.0" y2="215" stroke="#2563eb" stroke-width="3"/>
+<text x="345.0" y="112" text-anchor="middle" class="role">Khách hàng</text>
+<path d="M 345.0 215 L 345.0 238 L 76 238 L 76 950" fill="none" stroke="#2563eb" stroke-width="2" opacity="0.78"/>
+<line x1="76" y1="320" x2="145" y2="320" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="320" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="325" class="code" fill="#2563eb">C01</text>
+<text x="205" y="325" class="case">Đăng ký, đăng nhập, khôi phục tài khoản</text>
+<line x1="76" y1="383" x2="145" y2="383" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="383" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="388" class="code" fill="#2563eb">C02</text>
+<text x="205" y="388" class="case">Xem studio, dịch vụ, portfolio, đánh giá</text>
+<line x1="76" y1="446" x2="145" y2="446" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="446" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="451" class="code" fill="#2563eb">C03</text>
+<text x="205" y="451" class="case">Tìm kiếm, lọc và xem gói chụp</text>
+<line x1="76" y1="509" x2="145" y2="509" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="509" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="514" class="code" fill="#2563eb">C04</text>
+<text x="205" y="514" class="case">Nhận tư vấn gói và concept bằng AI</text>
+<line x1="76" y1="572" x2="145" y2="572" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="572" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="577" class="code" fill="#2563eb">C05</text>
+<text x="205" y="577" class="case">Kiểm tra khung giờ còn trống</text>
+<line x1="76" y1="635" x2="145" y2="635" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="635" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="640" class="code" fill="#2563eb">C06</text>
+<text x="205" y="640" class="case">Tạo và theo dõi booking</text>
+<line x1="76" y1="698" x2="145" y2="698" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="698" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="703" class="code" fill="#2563eb">C07</text>
+<text x="205" y="703" class="case">Thanh toán tiền cọc</text>
+<line x1="76" y1="761" x2="145" y2="761" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="761" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="766" class="code" fill="#2563eb">C08</text>
+<text x="205" y="766" class="case">Yêu cầu đổi hoặc hủy lịch</text>
+<line x1="76" y1="824" x2="145" y2="824" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="824" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="829" class="code" fill="#2563eb">C09</text>
+<text x="205" y="829" class="case">Xem, chọn ảnh và yêu cầu chỉnh sửa</text>
+<line x1="76" y1="887" x2="145" y2="887" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="887" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="892" class="code" fill="#2563eb">C10</text>
+<text x="205" y="892" class="case">Tải album thành phẩm</text>
+<line x1="76" y1="950" x2="145" y2="950" stroke="#2563eb" stroke-width="1.7"/>
+<ellipse cx="375" cy="950" rx="230" ry="25" fill="#ffffff" stroke="#2563eb" stroke-width="1.7"/>
+<text x="161" y="955" class="code" fill="#2563eb">C11</text>
+<text x="205" y="955" class="case">Đánh giá và gửi yêu cầu hỗ trợ</text>
+<rect x="660" y="255" width="600" height="754" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="678" y="263" width="564" height="40" rx="9" fill="#0f766e" opacity="0.10"/>
+<text x="694" y="291" class="heading" fill="#0f766e">Nhiếp ảnh gia</text>
+<circle cx="960.0" cy="135" r="18" fill="none" stroke="#0f766e" stroke-width="3"/>
+<line x1="960.0" y1="153" x2="960.0" y2="192" stroke="#0f766e" stroke-width="3"/>
+<line x1="933.0" y1="169" x2="987.0" y2="169" stroke="#0f766e" stroke-width="3"/>
+<line x1="960.0" y1="192" x2="935.0" y2="215" stroke="#0f766e" stroke-width="3"/>
+<line x1="960.0" y1="192" x2="985.0" y2="215" stroke="#0f766e" stroke-width="3"/>
+<text x="960.0" y="112" text-anchor="middle" class="role">Nhiếp ảnh gia</text>
+<path d="M 960.0 215 L 960.0 238 L 691 238 L 691 761" fill="none" stroke="#0f766e" stroke-width="2" opacity="0.78"/>
+<line x1="691" y1="320" x2="760" y2="320" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="320" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="325" class="code" fill="#0f766e">P01</text>
+<text x="820" y="325" class="case">Chấp nhận lời mời, đăng nhập</text>
+<line x1="691" y1="383" x2="760" y2="383" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="383" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="388" class="code" fill="#0f766e">P02</text>
+<text x="820" y="388" class="case">Cập nhật hồ sơ và portfolio cá nhân</text>
+<line x1="691" y1="446" x2="760" y2="446" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="446" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="451" class="code" fill="#0f766e">P03</text>
+<text x="820" y="451" class="case">Quản lý lịch làm việc, ngày nghỉ</text>
+<line x1="691" y1="509" x2="760" y2="509" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="509" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="514" class="code" fill="#0f766e">P04</text>
+<text x="820" y="514" class="case">Xem booking được phân công</text>
+<line x1="691" y1="572" x2="760" y2="572" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="572" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="577" class="code" fill="#0f766e">P05</text>
+<text x="820" y="577" class="case">Cập nhật tiến độ chụp</text>
+<line x1="691" y1="635" x2="760" y2="635" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="635" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="640" class="code" fill="#0f766e">P06</text>
+<text x="820" y="640" class="case">Tải ảnh preview và thành phẩm</text>
+<line x1="691" y1="698" x2="760" y2="698" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="698" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="703" class="code" fill="#0f766e">P07</text>
+<text x="820" y="703" class="case">Xử lý yêu cầu chỉnh sửa ảnh</text>
+<line x1="691" y1="761" x2="760" y2="761" stroke="#0f766e" stroke-width="1.7"/>
+<ellipse cx="990" cy="761" rx="230" ry="25" fill="#ffffff" stroke="#0f766e" stroke-width="1.7"/>
+<text x="776" y="766" class="code" fill="#0f766e">P08</text>
+<text x="820" y="766" class="case">Xem gợi ý chất lượng ảnh từ AI</text>
+<rect x="1275" y="255" width="600" height="754" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<rect x="1293" y="263" width="564" height="40" rx="9" fill="#7c3aed" opacity="0.10"/>
+<text x="1309" y="291" class="heading" fill="#7c3aed">Admin</text>
+<circle cx="1575.0" cy="135" r="18" fill="none" stroke="#7c3aed" stroke-width="3"/>
+<line x1="1575.0" y1="153" x2="1575.0" y2="192" stroke="#7c3aed" stroke-width="3"/>
+<line x1="1548.0" y1="169" x2="1602.0" y2="169" stroke="#7c3aed" stroke-width="3"/>
+<line x1="1575.0" y1="192" x2="1550.0" y2="215" stroke="#7c3aed" stroke-width="3"/>
+<line x1="1575.0" y1="192" x2="1600.0" y2="215" stroke="#7c3aed" stroke-width="3"/>
+<text x="1575.0" y="112" text-anchor="middle" class="role">Admin</text>
+<path d="M 1575.0 215 L 1575.0 238 L 1306 238 L 1306 887" fill="none" stroke="#7c3aed" stroke-width="2" opacity="0.78"/>
+<line x1="1306" y1="320" x2="1375" y2="320" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="320" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="325" class="code" fill="#7c3aed">A01</text>
+<text x="1435" y="325" class="case">Quản lý thông tin, chính sách studio</text>
+<line x1="1306" y1="383" x2="1375" y2="383" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="383" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="388" class="code" fill="#7c3aed">A02</text>
+<text x="1435" y="388" class="case">Quản lý danh mục, gói, addon, giá</text>
+<line x1="1306" y1="446" x2="1375" y2="446" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="446" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="451" class="code" fill="#7c3aed">A03</text>
+<text x="1435" y="451" class="case">Quản lý portfolio studio và nhân sự</text>
+<line x1="1306" y1="509" x2="1375" y2="509" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="509" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="514" class="code" fill="#7c3aed">A04</text>
+<text x="1435" y="514" class="case">Mời, quản lý nhiếp ảnh gia</text>
+<line x1="1306" y1="572" x2="1375" y2="572" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="572" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="577" class="code" fill="#7c3aed">A05</text>
+<text x="1435" y="577" class="case">Xem, xác nhận, điều chỉnh booking</text>
+<line x1="1306" y1="635" x2="1375" y2="635" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="635" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="640" class="code" fill="#7c3aed">A06</text>
+<text x="1435" y="640" class="case">Phân công NAG, kiểm tra lịch</text>
+<line x1="1306" y1="698" x2="1375" y2="698" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="698" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="703" class="code" fill="#7c3aed">A07</text>
+<text x="1435" y="703" class="case">Đối soát và ghi nhận thanh toán</text>
+<line x1="1306" y1="761" x2="1375" y2="761" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="761" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="766" class="code" fill="#7c3aed">A08</text>
+<text x="1435" y="766" class="case">Quản lý album, bàn giao ảnh</text>
+<line x1="1306" y1="824" x2="1375" y2="824" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="824" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="829" class="code" fill="#7c3aed">A09</text>
+<text x="1435" y="829" class="case">Xử lý đánh giá, hỗ trợ, khiếu nại</text>
+<line x1="1306" y1="887" x2="1375" y2="887" stroke="#7c3aed" stroke-width="1.7"/>
+<ellipse cx="1605" cy="887" rx="230" ry="25" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7"/>
+<text x="1391" y="892" class="code" fill="#7c3aed">A10</text>
+<text x="1435" y="892" class="case">Xem báo cáo, thông báo, nhật ký</text>
+<text x="60" y="1060" class="small">C/P/A: mã use case theo tác nhân; chi tiết tiền điều kiện, luồng chính và ngoại lệ được đặc tả trong SRS.</text>
+</svg>

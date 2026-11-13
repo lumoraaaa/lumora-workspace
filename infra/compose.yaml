@@ -33,6 +33,23 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  s3proxy:
+    image: andrewgaul/s3proxy@sha256:87662b2a5afcdfa5f478a1c61650bae4c87bbd15f6ff2823236bcfd66ef7fe04
+    environment:
+      S3PROXY_ENDPOINT: http://0.0.0.0:80
+      S3PROXY_IDENTITY: lumora_local
+      S3PROXY_CREDENTIAL: lumora_local_secret
+      S3PROXY_CORS_ALLOW_ORIGINS: http://localhost:3100
+      S3PROXY_CORS_ALLOW_METHODS: GET PUT HEAD
+      S3PROXY_CORS_ALLOW_HEADERS: Content-Type
+      JCLOUDS_PROVIDER: filesystem
+      JCLOUDS_FILESYSTEM_BASEDIR: /data
+    ports:
+      - "9000:80"
+    volumes:
+      - s3_data:/data
+
 volumes:
   postgres_data:
   redis_data:
+  s3_data:
