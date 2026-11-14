@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Phase 1 đã có xác thực, phân quyền, cấu hình studio, hồ sơ nhiếp ảnh gia và danh mục/gói chụp. Đặt lịch, thanh toán và album sẽ được triển khai ở các phase sau.
+Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết và không gian làm việc cho nhiếp ảnh gia. Booking công khai, thanh toán và album khách hàng thuộc các module tiếp theo.
 
 ## Yêu cầu
 
@@ -37,6 +37,8 @@ Các khu vực Phase 1: `/services` (gói công khai), `/account` (khách hàng)
 Portfolio: `/portfolio` (công khai), `/staff/portfolio` (NAG) và `/admin/portfolio` (duyệt/quản lý). Xem [hướng dẫn module Portfolio](docs/portfolio-module.md) để cấu hình storage và API upload.
 
 Bài viết: `/blog` (công khai) và `/admin/articles` (soạn thảo, xuất bản). Xem [hướng dẫn module bài viết](docs/articles-module.md) để áp dụng migration, sử dụng editor và API ảnh.
+
+Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/bookings`; admin tạo và phân công ở `/admin/bookings`. Chạy `pnpm db:seed:shoots` để thêm 3 công việc mẫu trong local sau khi đã có NAG active. Xem [hướng dẫn không gian nhiếp ảnh gia](docs/photographer-workspace.md).
 
 Kiểm tra dịch vụ:
 
