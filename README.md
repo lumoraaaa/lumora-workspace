@@ -40,6 +40,8 @@ Bài viết: `/blog` (công khai) và `/admin/articles` (soạn thảo, xuất b
 
 Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/bookings`; admin tạo và phân công ở `/admin/bookings`. Chạy `pnpm db:seed:shoots` để thêm 3 công việc mẫu trong local sau khi đã có NAG active. Xem [hướng dẫn không gian nhiếp ảnh gia](docs/photographer-workspace.md).
 
+Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
+
 Kiểm tra dịch vụ:
 
 ```bash
