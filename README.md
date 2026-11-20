@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết và không gian làm việc cho nhiếp ảnh gia. Booking công khai, thanh toán và album khách hàng thuộc các module tiếp theo.
+Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, không gian làm việc cho nhiếp ảnh gia và đặt lịch khách hàng có giữ chỗ. Thanh toán và album khách hàng thuộc các module tiếp theo.
 
 ## Yêu cầu
 
@@ -41,6 +41,8 @@ Bài viết: `/blog` (công khai) và `/admin/articles` (soạn thảo, xuất b
 Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/bookings`; admin tạo và phân công ở `/admin/bookings`. Chạy `pnpm db:seed:shoots` để thêm 3 công việc mẫu trong local sau khi đã có NAG active. Xem [hướng dẫn không gian nhiếp ảnh gia](docs/photographer-workspace.md).
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
+
+Khách hàng đăng nhập có thể tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings` và hủy đơn đang chờ cọc. API ghi nhận giá/chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
 
 Kiểm tra dịch vụ:
 
