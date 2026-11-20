@@ -22,7 +22,7 @@ pnpm dev
 
 Frontend: <http://localhost:3100>. API: <http://localhost:3101/api/v1>. Swagger: <http://localhost:3101/api/docs>. Mailpit: <http://localhost:8025>. Object storage S3 local: <http://localhost:9000>.
 
-Seed tạo studio, ba danh mục và tám gói công khai với ảnh bìa demo. Để tạo tài khoản quản trị local lần đầu:
+Seed tạo studio, ba danh mục, tám gói công khai và một số dịch vụ bổ sung mẫu với ảnh bìa demo. Để tạo tài khoản quản trị local lần đầu:
 
 ```bash
 SEED_ADMIN_EMAIL=admin@example.local SEED_ADMIN_PASSWORD='your-strong-password' pnpm db:seed
@@ -42,7 +42,7 @@ Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/book
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
 
-Khách hàng đăng nhập có thể tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings` và hủy đơn đang chờ cọc. API ghi nhận giá/chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
+Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings` và hủy đơn đang chờ cọc. Admin quản lý add-on trong trang chỉnh sửa gói. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
 
 Kiểm tra dịch vụ:
 
