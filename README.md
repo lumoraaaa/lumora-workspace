@@ -42,7 +42,7 @@ Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/book
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
 
-Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings` và hủy đơn đang chờ cọc. Admin quản lý add-on trong trang chỉnh sửa gói. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
+Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy đơn còn chờ cọc hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
 
 Kiểm tra dịch vụ:
 

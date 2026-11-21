@@ -11,6 +11,8 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 | `GET` | `/api/v1/me/bookings?page=1&perPage=10` | Xem đơn của khách hiện tại |
 | `GET` | `/api/v1/bookings/:id` | Xem chi tiết đơn của khách hiện tại |
 | `POST` | `/api/v1/bookings/:id/cancel` | Hủy đơn đang chờ cọc, yêu cầu `reason` |
+| `POST` | `/api/v1/bookings/:id/reschedule` | Khách gửi thời gian mới và lý do |
+| `PATCH` | `/api/v1/admin/bookings/:id/reschedule` | Admin duyệt hoặc từ chối kèm lý do |
 | `GET` | `/api/v1/admin/packages/:id/add-ons` | Admin xem add-on của gói |
 | `POST` | `/api/v1/admin/packages/:id/add-ons` | Admin tạo add-on |
 | `PATCH` | `/api/v1/admin/packages/:id/add-ons/:addOnId` | Admin sửa giá, nội dung hoặc ẩn/hiện add-on |
@@ -25,6 +27,9 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 - Đơn lưu snapshot tên gói, giá gốc, từng add-on và giá của nó, tổng tiền, tiền cọc, thời lượng, số ảnh, tỷ lệ cọc và chính sách studio. Tiền cọc được tính trên tổng tiền. Sửa giá gói hoặc add-on sau đó không làm đổi đơn cũ.
 - Hold hết hạn sau 15 phút thì đơn chuyển `EXPIRED`, ghi lịch sử và nhả tài nguyên. Một tác vụ chạy mỗi 30 giây; các API đọc/ghi đơn cũng xử lý lượt đến hạn.
 - Nhiếp ảnh gia chưa thấy đơn chờ cọc trong khu vực công việc. Admin vẫn xem được và nếu hủy đơn chờ cọc, hold cũng được nhả.
+- Admin cấu hình `rescheduleCutoffHours` trong thông tin studio (0–720 giờ; 0 cho phép gửi trước giờ chụp). Giá trị này được lưu vào đơn khi tạo. Khách chỉ gửi yêu cầu từ `PENDING_DEPOSIT`, `DEPOSIT_PAID` hoặc `CONFIRMED`, trước cả giờ chụp cũ và giờ đề xuất theo ngưỡng đã lưu. Từ `PENDING_DEPOSIT`, giữ chỗ phải còn hiệu lực.
+- Khi có yêu cầu, đơn chuyển `RESCHEDULE_REQUESTED` nhưng lịch cũ vẫn chiếm tài nguyên. Admin từ chối thì đơn quay về `previousStatus` với lịch cũ. Khi duyệt, backend kiểm tra lại giờ studio, ca làm việc, lịch bận, đơn và hold của nhiếp ảnh gia; nếu hết chỗ trả `409` và giữ yêu cầu chờ. Khi duyệt thành công, đơn chuyển sang giờ mới và quay về `previousStatus`, hold tạm được di chuyển nếu đơn còn chờ cọc. Mọi bước ghi lịch sử và lý do.
+- Nếu hold 15 phút hết hạn khi yêu cầu đang chờ từ `PENDING_DEPOSIT`, cả đơn và yêu cầu chuyển sang hết hạn, tài nguyên được nhả. Khách vẫn có thể hủy đơn trong trạng thái này khi hold còn hiệu lực.
 
 ## Chạy và kiểm tra
 
@@ -32,4 +37,4 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 
 ## Phần còn lại của SRS
 
-Chưa có thanh toán cọc trực tuyến, đổi lịch và tự động xác nhận sau cọc. Giao diện báo rõ trạng thái này, không hiển thị nút thanh toán giả. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.
+Chưa có thanh toán cọc trực tuyến và tự động xác nhận sau cọc. Giao diện báo rõ trạng thái này, không hiển thị nút thanh toán giả. Việc hủy đơn đã cọc, tính phí hủy và hoàn tiền cần PaymentModule; hiện khách chỉ tự hủy đơn còn chờ cọc. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.
