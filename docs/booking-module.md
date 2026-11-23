@@ -40,4 +40,4 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 
 ## Phần còn lại của SRS
 
-Chưa có thanh toán cọc trực tuyến và tự động xác nhận sau cọc. Giao diện báo rõ trạng thái này, không hiển thị nút thanh toán giả. Việc hủy đơn đã cọc, tính phí hủy và hoàn tiền cần PaymentModule; hiện khách chỉ tự hủy đơn còn chờ cọc. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.
+Thanh toán cọc hiện chạy qua [PaymentModule sandbox](payment-module.md), chưa kết nối nhà cung cấp production. Sau khi cọc được xác minh, admin xác nhận đơn; hệ thống không tự xác nhận khi khách chỉ mở QR. Khách vẫn chỉ tự hủy đơn còn chờ cọc; việc hủy đơn đã cọc và mức hoàn tự động cần chốt OI-01. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.

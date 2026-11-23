@@ -31,4 +31,4 @@ pnpm db:seed:portfolio # cần SEED_PORTFOLIO_PHOTOGRAPHER_PASSWORD để có t�
 pnpm db:seed:shoots
 ```
 
-Seeder lịch chụp có thể chạy lại mà không tạo trùng; nó bổ sung ca mặc định cho nhiếp ảnh gia chưa khai báo lịch và tạo ba booking demo. Luồng đặt lịch công khai tại `/booking` hiện là giao diện giới thiệu, chưa ghi vào `ShootBooking`; các booking trong workspace này do admin tạo. Album khách hàng và thanh toán thuộc các module tiếp theo theo SRS.
+Seeder lịch chụp có thể chạy lại mà không tạo trùng; nó bổ sung ca mặc định cho nhiếp ảnh gia chưa khai báo lịch và tạo ba booking demo. Khách hàng đã có thể tạo booking thật tại `/booking` và thanh toán cọc qua [sandbox local](payment-module.md); admin xác nhận đơn sau khi cọc được xác minh. Album khách hàng vẫn thuộc module tiếp theo theo SRS.

@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, không gian làm việc cho nhiếp ảnh gia và đặt lịch khách hàng có giữ chỗ. Thanh toán và album khách hàng thuộc các module tiếp theo.
+Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, không gian làm việc cho nhiếp ảnh gia, đặt lịch khách hàng có giữ chỗ và thanh toán cọc sandbox. Album khách hàng thuộc module tiếp theo.
 
 ## Yêu cầu
 
@@ -43,6 +43,8 @@ Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/book
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
 
 Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy đơn còn chờ cọc hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
+
+Thanh toán cọc sandbox hiện có tại chi tiết đơn khách hàng; QR dẫn tới checkout thử, không chuyển tiền thật. Admin xem đối soát ở `/admin/payments`, ghi nhận khoản còn lại và hoàn tiền có chứng từ. Xem [hướng dẫn PaymentModule](docs/payment-module.md) và giới hạn tích hợp production.
 
 Kiểm tra dịch vụ:
 
