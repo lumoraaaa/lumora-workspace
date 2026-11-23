@@ -13,6 +13,8 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 | `POST` | `/api/v1/bookings/:id/cancel` | Hủy đơn đang chờ cọc, yêu cầu `reason` |
 | `POST` | `/api/v1/bookings/:id/reschedule` | Khách gửi thời gian mới và lý do |
 | `PATCH` | `/api/v1/admin/bookings/:id/reschedule` | Admin duyệt hoặc từ chối kèm lý do |
+| `GET` | `/api/v1/admin/bookings/:id/available-photographers` | Xem nhiếp ảnh gia khác còn nhận được lịch này |
+| `PATCH` | `/api/v1/admin/bookings/:id/photographer` | Đổi người phụ trách với `photographerId` và `reason` |
 | `GET` | `/api/v1/admin/packages/:id/add-ons` | Admin xem add-on của gói |
 | `POST` | `/api/v1/admin/packages/:id/add-ons` | Admin tạo add-on |
 | `PATCH` | `/api/v1/admin/packages/:id/add-ons/:addOnId` | Admin sửa giá, nội dung hoặc ẩn/hiện add-on |
@@ -30,6 +32,7 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 - Admin cấu hình `rescheduleCutoffHours` trong thông tin studio (0–720 giờ; 0 cho phép gửi trước giờ chụp). Giá trị này được lưu vào đơn khi tạo. Khách chỉ gửi yêu cầu từ `PENDING_DEPOSIT`, `DEPOSIT_PAID` hoặc `CONFIRMED`, trước cả giờ chụp cũ và giờ đề xuất theo ngưỡng đã lưu. Từ `PENDING_DEPOSIT`, giữ chỗ phải còn hiệu lực.
 - Khi có yêu cầu, đơn chuyển `RESCHEDULE_REQUESTED` nhưng lịch cũ vẫn chiếm tài nguyên. Admin từ chối thì đơn quay về `previousStatus` với lịch cũ. Khi duyệt, backend kiểm tra lại giờ studio, ca làm việc, lịch bận, đơn và hold của nhiếp ảnh gia; nếu hết chỗ trả `409` và giữ yêu cầu chờ. Khi duyệt thành công, đơn chuyển sang giờ mới và quay về `previousStatus`, hold tạm được di chuyển nếu đơn còn chờ cọc. Mọi bước ghi lịch sử và lý do.
 - Nếu hold 15 phút hết hạn khi yêu cầu đang chờ từ `PENDING_DEPOSIT`, cả đơn và yêu cầu chuyển sang hết hạn, tài nguyên được nhả. Khách vẫn có thể hủy đơn trong trạng thái này khi hold còn hiệu lực.
+- Admin được đổi nhiếp ảnh gia khi đơn ở `DEPOSIT_PAID`, `CONFIRMED` hoặc lịch admin tạo đang `ASSIGNED` và giờ chụp còn trong tương lai. Danh sách ứng viên chỉ mang tính tham khảo; API ghi lại kiểm tra trạng thái tài khoản, `isAvailable`, ca làm việc, khoảng bận, lịch đã có và hold trong transaction có khóa theo nhiếp ảnh gia. Lịch, trạng thái và giá đơn giữ nguyên; lịch sử ghi người thực hiện, tên/ID cũ và mới cùng lý do. Người cũ mất quyền xem công việc ngay sau khi đổi.
 
 ## Chạy và kiểm tra
 
