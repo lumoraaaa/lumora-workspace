@@ -36,13 +36,50 @@ Mỗi giao dịch được lưu đúng một lần trong `BankTransaction` (khó
 
 Mã được tìm trong trường `code` rồi trong `content` (không phân biệt hoa thường, bỏ qua ký tự phân cách mà ngân hàng chèn thêm). Ghi Payment, PaymentTransaction và BankTransaction nằm trong cùng transaction có khóa hàng ShootBooking → Payment; gửi lặp hoặc gửi đồng thời chỉ ghi tiền một lần (AT-05). Tiền đến muộn **không chiếm lại slot**.
 
-## Hoàn tiền qua SePay
+## Hủy đơn và hoàn tiền tự động (chốt OI-01)
+
+### Chính sách
+
+Admin cấu hình các mốc tại `/admin/settings` (`StudioSettings.cancellationTiers`): hủy trước ít nhất N giờ thì hoàn X% tiền cọc. Mặc định:
+
+| Thời điểm khách hủy | Hoàn tiền cọc | Phí hủy  |
+| ------------------- | ------------- | -------- |
+| Trước ≥ 72 giờ      | 100%          | 0%       |
+| Trước 24–72 giờ     | 50%           | 50% cọc  |
+| Trong vòng 24 giờ   | 0%            | 100% cọc |
+
+Quy tắc: mốc không trùng nhau, mốc gần giờ chụp không được hoàn cao hơn mốc xa hơn, 1–6 mốc. Mỗi đơn lưu `cancellationTiersSnapshot` khi đặt; đổi chính sách không ảnh hưởng đơn cũ.
+
+Công thức (`bookings/cancellation-policy.ts`, có unit test):
+
+- `paid` = tiền đã nhận của đơn chưa hoàn/chưa yêu cầu hoàn (Payment `SUCCEEDED`, `REFUND_PENDING`, `REFUNDED`).
+- `fee` = round(min(cọc, paid) × (100 − X) / 100). **Phí chỉ lấy từ phần cọc**; khoản khách trả thêm luôn được hoàn đủ.
+- `refund` = paid − fee. **Studio hủy** thì X = 100%.
+
+### API
+
+| Method | Đường dẫn                                                                  | Vai trò                                                                                                                            |
+| ------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/api/v1/bookings/:id/cancellation-quote`                                  | Khách xem trước phí/hoàn, mốc áp dụng, có cần tài khoản nhận hay không.                                                            |
+| `POST` | `/api/v1/bookings/:id/cancel`                                              | Khách hủy: `reason`, `refundAccount { bankCode, accountNumber, accountName }` (bắt buộc khi có tiền hoàn).                         |
+| `PUT`  | `/api/v1/bookings/:id/refund-account`                                      | Khách bổ sung/đổi tài khoản cho khoản hoàn đang chờ.                                                                               |
+| `GET`  | `/api/v1/admin/bookings/:id/cancellation-quote?initiator=STUDIO\|CUSTOMER` | Admin xem trước.                                                                                                                   |
+| `POST` | `/api/v1/admin/bookings/:id/cancel`                                        | Admin hủy: `reason`, `initiator`, `refundAccount?`. `PATCH …/status` với `CANCELLED` cũng đi qua luồng này với `initiator=STUDIO`. |
+| `GET`  | `/api/v1/payments/banks`                                                   | Danh sách ngân hàng hợp lệ cho VietQR.                                                                                             |
+
+Khách tự hủy được khi đơn ở `PENDING_DEPOSIT`, `DEPOSIT_PAID`, `CONFIRMED` (kể cả khi đang chờ đổi lịch từ các trạng thái này) và buổi chụp chưa bắt đầu. Admin hủy được mọi trạng thái trừ `CANCELLED`, `COMPLETED`, `EXPIRED`.
+
+Khi hủy, trong một transaction: đơn chuyển `CANCELLED` kèm `cancelledAt`, `cancelledBy`, `cancellationReason`, `cancellationRefundPercent`, `cancellationFeeVnd`, `cancellationRefundVnd`; yêu cầu đổi lịch đang chờ bị hủy; Payment chờ hết hạn; hold được nhả; lịch sử ghi rõ số đã nhận, phí và số hoàn. Nếu có tiền hoàn, hệ thống tạo `Refund` trạng thái `PENDING` với mã `LMHT…` (hoàn các khoản FINAL trước, phần cọc sau) và Payment chuyển `REFUND_PENDING`. Tên chủ tài khoản được chuẩn hóa không dấu, in hoa.
+
+### Chuyển tiền hoàn
 
 SePay (gói ngân hàng) chỉ **báo** biến động số dư, không có API chi tiền, nên tiền được chuyển bằng app ngân hàng của studio nhưng đối soát vẫn tự động:
 
 1. `/admin/payments` có hàng đợi **Hoàn tiền chờ chuyển**. Chi tiết khoản thanh toán hiển thị VietQR tới tài khoản của khách với đúng số tiền và nội dung `LMHT…`.
 2. Kế toán quét QR bằng app của **tài khoản đã liên kết SePay**. SePay gửi webhook tiền ra → khoản hoàn `COMPLETED` (phương thức `SEPAY`, chứng từ = id giao dịch SePay/mã tham chiếu ngân hàng). Payment thành `REFUNDED` nếu đã hoàn hết, ngược lại về `SUCCEEDED` (phần phí được giữ lại).
 3. Nếu chuyển từ tài khoản khác hoặc trả tiền mặt: nút **Xác nhận đã chuyển thủ công** (`POST /api/v1/admin/payments/refunds/:refundId/complete`, cần mã chứng từ).
+
+Tiền đến muộn hoặc cần đối soát: admin dùng **Tạo yêu cầu hoàn tiền** (`POST /api/v1/admin/payments/:id/refund-requests`) để sinh mã/QR như trên, hoặc **Ghi nhận đã hoàn** (`POST /api/v1/admin/payments/:id/refunds`) nếu đã chuyển xong. Tổng hoàn (kể cả đang chờ) không vượt số thực nhận. Hàng đợi **Giao dịch ngân hàng cần xem** liệt kê `NEEDS_REVIEW`/`UNMATCHED` (`GET /api/v1/admin/payments/bank-transactions`).
 
 ## Admin khác
 
@@ -74,6 +111,8 @@ Sau khi pull code chạy `pnpm db:migrate`. Migration `20261123120000_sepay_and_
 
 ## Kiểm thử
 
+- Unit: `bookings/cancellation-policy.spec.ts` — chọn mốc, phí chỉ tính trên cọc, studio hủy, kiểm tra mốc.
+- E2E `test/sepay-cancellation.e2e-spec.ts`: QR/hướng dẫn chuyển khoản, chữ ký sai/hết hạn, webhook gửi lặp, chuyển hai lần, giao dịch không khớp/tài khoản khác, hủy 100% với tài khoản nhận, đổi tài khoản, hoàn sai số tiền rồi đúng số tiền, phí 60% cọc kèm khoản FINAL hoàn đủ, studio hủy hoàn 100%, tiền đến sau khi hủy (`LATE_PAID`) → yêu cầu hoàn → SePay xác nhận, xác thực API Key, kiểm tra mốc chính sách.
 - E2E `test/customer-bookings.e2e-spec.ts` vẫn bao phủ sandbox: IDOR, callback sai chữ ký/số tiền/gửi lặp, khoản cuối không vượt công nợ, tiền đến muộn và hoàn tiền không vượt số thực nhận.
 
 ## Giới hạn còn lại

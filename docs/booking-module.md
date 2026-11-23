@@ -1,6 +1,6 @@
 # Đặt lịch khách hàng
 
-Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-CAT-04 và AT-03 của SRS v3.1. Khách đăng nhập với role `CUSTOMER` chọn gói công khai, dịch vụ bổ sung, ngày, khung giờ, địa điểm và ghi chú trên `/booking`. Trang `/account/bookings` hiển thị đơn của chính họ, còn `/account/bookings/:id` hiển thị chi tiết, giá/chính sách đã chốt và lịch sử trạng thái. Khi đơn đang `PENDING_DEPOSIT`, khách có thể hủy với lý do; hệ thống nhả giữ chỗ ngay.
+Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-CAT-04 và AT-03 của SRS v3.1. Khách đăng nhập với role `CUSTOMER` chọn gói công khai, dịch vụ bổ sung, ngày, khung giờ, địa điểm và ghi chú trên `/booking`. Trang `/account/bookings` hiển thị đơn của chính họ, còn `/account/bookings/:id` hiển thị chi tiết, giá/chính sách đã chốt và lịch sử trạng thái. Khách có thể hủy đơn chờ cọc, đã cọc hoặc đã xác nhận (trước giờ chụp) với lý do; hệ thống nhả giữ chỗ ngay và tính phí/hoàn tiền theo chính sách hủy đã lưu khi đặt.
 
 ## API
 
@@ -10,7 +10,8 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 | `POST` | `/api/v1/bookings` | Tạo đơn và giữ chỗ 15 phút |
 | `GET` | `/api/v1/me/bookings?page=1&perPage=10` | Xem đơn của khách hiện tại |
 | `GET` | `/api/v1/bookings/:id` | Xem chi tiết đơn của khách hiện tại |
-| `POST` | `/api/v1/bookings/:id/cancel` | Hủy đơn đang chờ cọc, yêu cầu `reason` |
+| `GET` | `/api/v1/bookings/:id/cancellation-quote` | Xem trước phí hủy và số tiền được hoàn |
+| `POST` | `/api/v1/bookings/:id/cancel` | Hủy đơn, yêu cầu `reason`; cần `refundAccount` nếu có tiền hoàn |
 | `POST` | `/api/v1/bookings/:id/reschedule` | Khách gửi thời gian mới và lý do |
 | `PATCH` | `/api/v1/admin/bookings/:id/reschedule` | Admin duyệt hoặc từ chối kèm lý do |
 | `GET` | `/api/v1/admin/bookings/:id/available-photographers` | Xem nhiếp ảnh gia khác còn nhận được lịch này |
@@ -40,4 +41,4 @@ Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-C
 
 ## Phần còn lại của SRS
 
-Thanh toán cọc hiện chạy qua [PaymentModule sandbox](payment-module.md), chưa kết nối nhà cung cấp production. Sau khi cọc được xác minh, admin xác nhận đơn; hệ thống không tự xác nhận khi khách chỉ mở QR. Khách vẫn chỉ tự hủy đơn còn chờ cọc; việc hủy đơn đã cọc và mức hoàn tự động cần chốt OI-01. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.
+Thanh toán cọc chạy qua [PaymentModule](payment-module.md): chuyển khoản VietQR xác nhận bằng webhook SePay (production) hoặc sandbox (local). Sau khi cọc được xác minh, admin xác nhận đơn; hệ thống không tự xác nhận khi khách chỉ mở QR. Hủy đơn đã cọc áp dụng các mốc hoàn cọc của studio (mặc định ≥72 giờ hoàn 100%, 24–72 giờ hoàn 50%, dưới 24 giờ không hoàn; studio hủy hoàn 100%) và tạo khoản hoàn được SePay đối soát tự động — xem mục hủy đơn trong tài liệu PaymentModule. Tài nguyên phòng chụp và quy tắc chọn nhiếp ảnh gia cần được chốt theo OI-05/OI-07 trước khi mở rộng mô hình giữ chỗ.
