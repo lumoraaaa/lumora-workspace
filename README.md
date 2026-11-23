@@ -44,7 +44,7 @@ Lịch trống công khai của gói chụp được tính từ dữ liệu th�
 
 Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy đơn còn chờ cọc hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
 
-Thanh toán cọc sandbox hiện có tại chi tiết đơn khách hàng; QR dẫn tới checkout thử, không chuyển tiền thật. Admin xem đối soát ở `/admin/payments`, ghi nhận khoản còn lại và hoàn tiền có chứng từ. Xem [hướng dẫn PaymentModule](docs/payment-module.md) và giới hạn tích hợp production.
+Thanh toán cọc thật qua **SePay**: khách quét VietQR chuyển khoản, webhook SePay (HMAC-SHA256 hoặc API Key) tự ghi nhận cọc đúng một lần. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Admin xem hàng đợi hoàn tiền, giao dịch ngân hàng cần đối soát, ghi nhận khoản còn lại ở `/admin/payments`. Xem [hướng dẫn PaymentModule](docs/payment-module.md).
 
 Kiểm tra dịch vụ:
 
