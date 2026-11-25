@@ -4,31 +4,66 @@
 
 | Vai trò | Trang | Chức năng |
 |---|---|---|
-| Nhiếp ảnh gia | `/staff` | Tổng quan lịch và công việc |
-| Nhiếp ảnh gia | `/staff/profile`, `/staff/schedule` | Hồ sơ, ca làm việc, khoảng bận |
-| Nhiếp ảnh gia | `/staff/bookings`, `/staff/bookings/[id]` | Công việc được giao, tiến độ, ảnh và yêu cầu sửa |
-| Nhiếp ảnh gia | `/staff/portfolio` | Portfolio cá nhân hiện có |
-| Admin | `/admin/bookings`, `/admin/bookings/new`, `/admin/bookings/[id]` | Tạo/phân công, đổi nhiếp ảnh gia, theo dõi, yêu cầu sửa ảnh, đóng/hủy công việc |
+| Nhiếp ảnh gia | `/staff` | Trung tâm điều phối: lịch hôm nay và 7 ngày, việc cần làm, hạn bàn giao, tiến độ, hiệu suất |
+| Nhiếp ảnh gia | `/staff/bookings?view=list\|board\|calendar` | Buổi chụp dạng danh sách (lọc trạng thái, hạn bàn giao), Kanban (kéo thả chuyển trạng thái), lịch tháng |
+| Nhiếp ảnh gia | `/staff/bookings/[id]` | Không gian dự án: brief, checklist, ảnh preview/thành phẩm, chỉnh sửa, tin nhắn, lịch sử hoạt động |
+| Nhiếp ảnh gia | `/staff/schedule` | Lịch tháng, ca nhận lịch hằng tuần, giờ bận, ngày nghỉ, bật/tắt nhận lịch, số buổi tối đa mỗi ngày |
+| Nhiếp ảnh gia | `/staff/portfolio`, `/staff/portfolio/[id]/edit` | Lưới bộ ảnh, tải nhiều ảnh, kéo thả sắp xếp, ảnh bìa, gửi duyệt/rút lại |
+| Nhiếp ảnh gia | `/staff/profile` | Hồ sơ nghề nghiệp, chuyên môn, khu vực, thiết bị, thống kê công việc |
+| Khách hàng | `/account/bookings/[id]` | Chọn ảnh để hậu kỳ, xem ảnh bàn giao, yêu cầu sửa, duyệt hoàn tất, nhắn tin |
+| Admin | `/admin/bookings/[id]` | Như trước, kèm không gian dự án: chọn ảnh thay khách, yêu cầu sửa, duyệt, ghi chú nội bộ, hoạt động |
+| Admin | `/admin/portfolio/[id]/edit` | Duyệt, yêu cầu chỉnh sửa (bắt buộc ghi chú), ẩn bộ ảnh |
 
-Toàn bộ API `/api/v1/staff/*` yêu cầu vai trò `PHOTOGRAPHER`, API `/api/v1/admin/bookings/*` yêu cầu `ADMIN`. Backend lọc công việc theo `userId` của profile được phân công; người khác không xem được chi tiết hoặc ảnh. URL ảnh chỉ được ký sau khi kiểm tra quyền và có hạn 15 phút.
+Mọi người dùng đăng nhập có chuông thông báo (trong app); các sự kiện quan trọng gửi thêm email.
 
-## Quy trình
+## API chính
 
-1. Nhiếp ảnh gia bật nhận lịch và khai báo ca làm việc. Ca trong một ngày không được trùng; khoảng bận không được trùng lịch đã phân công.
-2. Admin tạo buổi chụp với khách, thời gian, địa điểm, gói chụp tùy chọn và người phụ trách. Backend kiểm tra tài khoản hoạt động, ca làm việc, khoảng bận và booking khác trong transaction có khóa theo nhiếp ảnh gia.
-   Với lịch còn ở `ASSIGNED`, hoặc đơn khách đã cọc ở `DEPOSIT_PAID`/`CONFIRMED`, admin có thể đổi người phụ trách trước giờ chụp. Dialog chỉ gợi ý người đang trống; backend kiểm tra lại lúc lưu. Lịch sử ghi lý do và người cũ/mới; quyền xem công việc chuyển ngay theo phân công mới.
-3. Nhiếp ảnh gia chuyển `ASSIGNED → IN_PROGRESS → SHOT → EDITING → DELIVERED`; mỗi bước ghi lịch sử. Bàn giao cần ít nhất một ảnh `FINAL` đã xác thực.
-4. Ảnh đi qua presigned upload; backend kiểm tra MIME, dung lượng và chữ ký file trước khi đánh dấu `READY`. Admin có thể yêu cầu sửa ảnh thành phẩm; công việc trở lại `EDITING`. Nhiếp ảnh gia phải tải ảnh `FINAL` mới, đánh dấu yêu cầu đã xử lý rồi bàn giao lại.
-5. Admin chuyển `DELIVERED → COMPLETED` hoặc hủy công việc chưa đóng.
+| API | Vai trò | Ghi chú |
+|---|---|---|
+| `GET /staff/dashboard` | PHOTOGRAPHER | Hôm nay, 7 ngày, hàng việc, hạn bàn giao, pipeline, thống kê |
+| `GET /staff/bookings?statuses=A,B&from&to&deadline=dueSoon\|overdue` | PHOTOGRAPHER | `perPage` tối đa 200 cho Kanban |
+| `GET /staff/schedule?from&to` | PHOTOGRAPHER | Ca tuần, khoảng bận/ngày nghỉ và buổi chụp trong khoảng (tối đa 62 ngày) |
+| `POST /staff/schedule/blocks` | PHOTOGRAPHER | `kind`: `PERSONAL` (giờ bận) hoặc `DAY_OFF` (`startAt`/`endAt` là ngày, tính trọn ngày); trùng lịch trả 409 |
+| `GET/PATCH /shoots/:id`, `/brief`, `/checklist*`, `/messages`, `/activity`, `/photos` | ADMIN, PHOTOGRAPHER, CUSTOMER | Một endpoint cho cả ba vai trò; service quyết định quyền |
+| `PUT /shoots/:id/selection`, `POST /shoots/:id/photos/:photoId/revision`, `POST /shoots/:id/approve` | CUSTOMER, ADMIN | Chọn ảnh, yêu cầu sửa, duyệt hoàn tất |
+| `GET /me/notifications`, `/unread-count`, `PATCH /:id/read`, `POST /read-all` | Mọi vai trò | Chỉ thông báo của chính người dùng |
+| `POST /staff/portfolios/:id/submit\|withdraw`, `PATCH .../cover`, `PUT .../photos/order` | PHOTOGRAPHER (cover/order cả ADMIN) | Quy trình duyệt portfolio |
+| `GET /staff/profile/stats`, `POST/PATCH/DELETE /staff/profile/equipment` | PHOTOGRAPHER | Thống kê từ dữ liệu thật; thiết bị |
 
-Lịch tuần dùng múi giờ `Asia/Ho_Chi_Minh`; các mốc `startAt`/`endAt` truyền qua API ở ISO 8601 UTC. Một ca chụp nằm trong cùng một ngày địa phương, tối đa 12 giờ. Dữ liệu demo là bản ghi thật trong PostgreSQL và ảnh thật ở S3 local. Seeder không chạy ở production.
+## Phân quyền dữ liệu
+
+- Nhiếp ảnh gia chỉ thấy buổi chụp mình phụ trách; đơn của khách chỉ hiện khi đã `CONFIRMED` trở đi. Không có quyền thì API trả 404.
+- Khách chỉ thấy buổi chụp của mình. Ảnh preview hiện từ `PHOTO_SELECTION`; ảnh thành phẩm chỉ hiện sau lần bàn giao đầu tiên, và ảnh tải lên trong vòng chỉnh sửa chỉ hiện khi được bàn giao lại.
+- Ghi chú nội bộ (`internal`) không bao giờ trả cho khách; khách không tạo được ghi chú nội bộ. Brief, checklist và lịch sử hoạt động chỉ dành cho nhiếp ảnh gia và admin.
+- Ảnh lưu riêng tư trên S3; URL chỉ được ký sau khi kiểm tra quyền.
+
+## Quy trình buổi chụp
+
+1. Admin tạo hoặc xác nhận buổi chụp → nhiếp ảnh gia nhận thông báo + email. Hệ thống tạo sẵn checklist mẫu và hạn bàn giao = ngày chụp + `deliveryDays` của gói (mặc định 7 ngày, lưu snapshot khi đặt).
+2. `Bắt đầu chụp` chỉ mở trong vòng 2 giờ trước giờ hẹn → `Đã chụp xong`.
+3. Ở `SHOT`, nhiếp ảnh gia tải ảnh preview (kéo thả nhiều ảnh) rồi gửi khách chọn (`PHOTO_SELECTION`, cần ít nhất 1 preview) hoặc bỏ qua thẳng sang hậu kỳ.
+4. Khách (hoặc admin thay khách) chọn ảnh trong giới hạn số ảnh chỉnh sửa của gói. Chỉ sau khi có lựa chọn mới chuyển được sang `EDITING`; ảnh khách đã chọn không xóa được.
+5. Ở `EDITING`, tải ảnh thành phẩm rồi bàn giao (`DELIVERED`, ghi `deliveredAt`).
+6. Khách/admin yêu cầu sửa từng ảnh → quay về `EDITING`; nhiếp ảnh gia tải ảnh mới, đánh dấu đã xử lý, bàn giao lại.
+7. Khách duyệt (`COMPLETED`, ghi `customerApprovedAt`) hoặc admin hoàn tất như trước.
+
+Mỗi bước ghi `ShootStatusHistory` hoặc `ShootActivity` (brief, checklist, tải/xóa ảnh, chọn ảnh, chỉnh sửa, duyệt, đổi người phụ trách). Tải nhiều ảnh liên tiếp được gộp thành một dòng hoạt động.
+
+## Lịch, ngày nghỉ và công suất
+
+- Ca hằng tuần không được làm lỡ buổi chụp hoặc lượt giữ chỗ đã có.
+- Giờ bận và ngày nghỉ không được trùng buổi chụp, lượt giữ chỗ đang hiệu lực hoặc khoảng bận khác (kiểm tra trong transaction có `pg_advisory_xact_lock` theo nhiếp ảnh gia).
+- `maxShootsPerDay` (1–6) áp dụng cho trang khung giờ trống của khách, đặt lịch, đổi lịch, admin tạo buổi chụp và đổi người phụ trách.
+
+## Thông báo và nhắc hạn
+
+`NotificationsModule` lưu thông báo trong app và gửi email qua `MailModule` cho các sự kiện quan trọng: phân công, đổi người phụ trách, ảnh sẵn sàng để chọn, khách gửi lựa chọn, yêu cầu sửa, bàn giao, duyệt hoàn tất, hủy, kết quả duyệt portfolio. Tin nhắn chỉ báo trong app. Mỗi 15 phút, job nhắc hạn gửi một lần "sắp đến hạn" (24 giờ) cho nhiếp ảnh gia và một lần "quá hạn" cho nhiếp ảnh gia + admin; cờ `dueSoonNotifiedAt`/`overdueNotifiedAt` được claim bằng `updateMany` nên không gửi trùng, và được reset khi đổi lịch.
 
 ## Chạy local
 
 ```bash
-pnpm db:migrate
-pnpm db:seed:portfolio # cần SEED_PORTFOLIO_PHOTOGRAPHER_PASSWORD để có tài khoản ACTIVE
+pnpm db:migrate          # gồm migration 20261125120000_photographer_workspace
+pnpm db:seed:portfolio   # cần SEED_PORTFOLIO_PHOTOGRAPHER_PASSWORD để có tài khoản ACTIVE
 pnpm db:seed:shoots
+pnpm test:e2e            # test/workspace.e2e-spec.ts phủ quyền, chọn ảnh, tin nhắn nội bộ, ngày nghỉ, công suất, nhắc hạn, duyệt portfolio
 ```
-
-Seeder lịch chụp có thể chạy lại mà không tạo trùng; nó bổ sung ca mặc định cho nhiếp ảnh gia chưa khai báo lịch và tạo ba booking demo. Khách hàng đã có thể tạo booking thật tại `/booking` và thanh toán cọc qua [sandbox local](payment-module.md); admin xác nhận đơn sau khi cọc được xác minh. Album khách hàng vẫn thuộc module tiếp theo theo SRS.
