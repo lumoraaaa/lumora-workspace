@@ -1,6 +1,14 @@
 # Đặt lịch khách hàng
 
+> Quy trình đơn mới đã đổi: [đặt lịch xác nhận ngay và thanh toán toàn bộ sau buổi chụp](payment-after-shoot.md). Các đoạn mô tả giữ chỗ/chờ cọc dưới đây chỉ áp dụng để hiểu và vận hành đơn cũ.
+
 Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-CAT-04 và AT-03 của SRS v3.1. Khách đăng nhập với role `CUSTOMER` chọn gói công khai, dịch vụ bổ sung, ngày, khung giờ, địa điểm và ghi chú trên `/booking`. Trang `/account/bookings` hiển thị đơn của chính họ, còn `/account/bookings/:id` hiển thị chi tiết, giá/chính sách đã chốt và lịch sử trạng thái. Khách có thể hủy đơn chờ cọc, đã cọc hoặc đã xác nhận (trước giờ chụp) với lý do; hệ thống nhả giữ chỗ ngay và tính phí/hoàn tiền theo chính sách hủy đã lưu khi đặt.
+
+## Đặt lịch trực tiếp tại studio
+
+`/admin/bookings/new` dùng các gói công khai và giá thật để hiển thị card, dịch vụ thêm, lịch trống theo ngày và nhiếp ảnh gia khả dụng. Admin tìm và liên kết khách đã có tài khoản, hoặc nhập tên/số điện thoại/email cho khách vãng lai. Khách vãng lai chưa có cổng album cá nhân vì chưa có tài khoản. API `GET /api/v1/admin/availability` trả khung giờ kèm nhiếp ảnh gia khả dụng; `POST /api/v1/admin/bookings` kiểm tra lại ca làm việc, giờ studio, lịch bận và giá tại thời điểm lưu. Đơn có gói được xác nhận ngay, lưu snapshot giá gói/dịch vụ thêm và thông tin liên hệ. Trường hợp admin tạo buổi chụp nội bộ không chọn gói vẫn được giữ tương thích với API cũ.
+
+Admin chọn thu đủ bằng QR ngay tại quầy hoặc thu đủ sau buổi chụp. QR trước buổi chụp chỉ admin được mở ở trạng thái `CONFIRMED`; nhiếp ảnh gia tiếp tục chỉ mở QR ở `SHOT`. Webhook xác nhận tiền và số tiền còn lại hiển thị tại chi tiết buổi chụp/thanh toán. Xem [quy trình thanh toán](payment-after-shoot.md).
 
 ## API
 

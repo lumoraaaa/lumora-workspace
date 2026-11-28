@@ -1,5 +1,7 @@
 # PaymentModule — thanh toán, hoàn tiền và đối soát
 
+> Quy trình đơn mới đã đổi: [thanh toán toàn bộ qua QR sau buổi chụp](payment-after-shoot.md). Mục “Luồng đặt cọc” và chính sách hoàn cọc bên dưới chỉ còn dành cho đơn cũ.
+
 Module triển khai FR-PAY-01–03 trong SRS v3.1. Có hai nhà cung cấp, chọn bằng `PAYMENT_PROVIDER`:
 
 - `sepay` — **thanh toán thật**: khách chuyển khoản VietQR vào tài khoản ngân hàng của studio đã liên kết [SePay](https://sepay.vn); SePay gửi webhook khi có biến động số dư và hệ thống tự ghi nhận cọc (chốt OI-06). Production bắt buộc dùng `sepay`.
