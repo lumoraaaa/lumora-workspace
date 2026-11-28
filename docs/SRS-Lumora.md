@@ -1,7 +1,13 @@
 # ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS) — LUMORA
 
-**Phiên bản:** 2.0 · **Ngày:** 12/11/2026 · **Trạng thái:** Đặc tả đầy đủ để nhóm phát triển
+**Phiên bản:** 2.1 · **Cập nhật:** 28/11/2026 · **Trạng thái:** Đặc tả đầy đủ để nhóm phát triển
+
 **Sản phẩm:** Nền tảng đặt lịch và quản lý dịch vụ chụp ảnh trực tuyến cho **một studio Lumora**
+
+## Cập nhật nghiệp vụ 28/11/2026
+
+Luồng thanh toán của **đơn mới** được thay bằng [Quy trình đặt lịch và thanh toán sau buổi chụp](payment-after-shoot.md). Các đoạn bên dưới về đặt cọc/hold/callback cọc là yêu cầu lịch sử của phiên bản trước, chỉ còn áp dụng khi đọc và xử lý đơn cũ. Quy trình mới: đặt lịch xác nhận ngay; sau trạng thái `SHOT`, admin hoặc nhiếp ảnh gia được giao mở QR chuyển khoản **toàn bộ**; webhook xác minh đủ tiền trước khi tiếp tục xử lý ảnh. Ngoại lệ đặt lịch tại quầy: admin có thể mở QR thu toàn bộ ngay khi đơn `CONFIRMED`, không thu cọc. Ba tác nhân nghiệp vụ vẫn là Admin, Khách hàng và Nhiếp ảnh gia.
+
 **Tài liệu liên quan:** [Báo cáo kiến trúc và UML](bao-cao-thiet-ke-he-thong.md), [kế hoạch dự án](../PLANS.md)
 
 > Tài liệu này đặc tả **một hệ thống Lumora hoàn chỉnh**. Kiến trúc, use case và lược đồ lớp đều là sơ đồ toàn hệ thống; không chia sơ đồ theo giai đoạn triển khai.
@@ -10,7 +16,7 @@
 
 ### 1.1. Mục tiêu
 
-Lumora giúp khách hàng khám phá gói chụp, nhận tư vấn, đặt lịch, thanh toán cọc, theo dõi tiến độ, chọn và nhận ảnh. Nhiếp ảnh gia quản lý lịch và thực hiện công việc được giao. Admin vận hành một studio: quản lý dịch vụ, nhân sự, booking, thanh toán, album, đánh giá và báo cáo.
+Lumora giúp khách hàng khám phá gói chụp, nhận tư vấn, đặt lịch, thanh toán toàn bộ qua QR sau buổi chụp, theo dõi tiến độ, chọn và nhận ảnh. Nhiếp ảnh gia quản lý lịch và thực hiện công việc được giao. Admin vận hành một studio: quản lý dịch vụ, nhân sự, booking, thanh toán, album, đánh giá và báo cáo.
 
 ### 1.2. Ngoài phạm vi
 
@@ -30,19 +36,19 @@ Các hệ thống SMTP, cổng thanh toán, object storage và API AI là **ph�
 
 | Thuật ngữ | Nghĩa |
 |---|---|
-| Gói chụp | Sản phẩm dịch vụ có giá, thời lượng, số ảnh, tỷ lệ cọc và trạng thái công khai. |
-| Booking | Đơn đặt dịch vụ gắn với khách, gói và thời gian chụp; lưu giá/cọc tại thời điểm đặt. |
+| Gói chụp | Sản phẩm dịch vụ có giá, thời lượng, số ảnh và trạng thái công khai. |
+| Booking | Đơn đặt dịch vụ gắn với khách, gói và thời gian chụp; lưu giá tại thời điểm đặt. |
 | Slot | Khoảng thời gian có thể nhận lịch sau khi tính giờ studio, lịch NAG, thời lượng và buffer. |
-| Hold | Giữ chỗ tạm thời có hạn để giảm tranh chấp khi khách hoàn thành thanh toán. |
+| Hold | Dữ liệu lịch sử của đơn cũ chờ cọc; đơn mới không tạo hold. |
 | Album | Tập ảnh riêng của một booking, có ảnh preview, ảnh được chọn và ảnh bàn giao. |
-| Snapshot | Bản sao giá, tỷ lệ cọc, thông số gói và chính sách tại thời điểm đặt. |
+| Snapshot | Bản sao giá, thông số gói và chính sách tại thời điểm đặt. |
 | Idempotency | Xử lý lặp cùng một yêu cầu/sự kiện nhưng chỉ tạo một hiệu ứng nghiệp vụ. |
 
 ## 2. Bối cảnh và kiến trúc hệ thống
 
 ### 2.1. Kiến trúc toàn hệ thống
 
-Frontend Next.js cung cấp ba khu vực public/customer, photographer và admin; backend NestJS là **modular monolith** với REST API; PostgreSQL là nguồn dữ liệu nghiệp vụ; Redis phục vụ rate limit, queue và hold tạm thời. Ảnh riêng tư lưu ở object storage. Các tích hợp thanh toán, AI và email được che sau adapter để thay nhà cung cấp mà không sửa quy tắc nghiệp vụ.
+Frontend Next.js cung cấp ba khu vực public/customer, photographer và admin; backend NestJS là **modular monolith** với REST API; PostgreSQL là nguồn dữ liệu nghiệp vụ; Redis phục vụ rate limit, queue và dữ liệu tạm. Ảnh riêng tư lưu ở object storage. Các tích hợp thanh toán, AI và email được che sau adapter để thay nhà cung cấp mà không sửa quy tắc nghiệp vụ.
 
 ![Kiến trúc Lumora đầy đủ](diagrams/architecture-full.svg)
 
@@ -53,7 +59,7 @@ Frontend Next.js cung cấp ba khu vực public/customer, photographer và admin
 | Presentation | Next.js, shadcn/ui, form, DataTable | Gửi request có phiên; hiển thị trạng thái tải/rỗng/lỗi; kiểm tra form để cải thiện UX. Không quyết định quyền hoặc trạng thái booking. |
 | API/Application | NestJS controller, DTO, guard, service | Xác thực/ủy quyền, validation, orchestration và quy tắc chuyển trạng thái. Controller không truy cập storage/provider trực tiếp. |
 | Domain/Persistence | Prisma, PostgreSQL | Lưu nguồn sự thật cho user, catalog, lịch, booking, payment, album, review và audit. Transaction tại ranh giới thay đổi nhiều bản ghi. |
-| Async/Cache | Redis + job queue | Rate limit, hold có TTL, thông báo và phân tích ảnh nền; Redis không thay thế PostgreSQL cho trạng thái đơn/tiền. |
+| Async/Cache | Redis + job queue | Rate limit, thông báo và phân tích ảnh nền; Redis không thay thế PostgreSQL cho trạng thái đơn/tiền. |
 | Integration | Payment, AI, SMTP, object storage | Adapter có timeout, log và hợp đồng dữ liệu; callback payment phải xác minh. File riêng tư cấp quyền bằng URL ngắn hạn. |
 
 ### 2.2. Quyết định kiến trúc bắt buộc
@@ -72,7 +78,7 @@ Frontend Next.js cung cấp ba khu vực public/customer, photographer và admin
 |---|---|
 | Trình duyệt ↔ API | REST JSON phiên bản `/api/v1`, cookie HttpOnly, lỗi chuẩn `code/message/requestId`, phân trang/lọc/sort bằng query; OpenAPI được cập nhật theo endpoint thực. |
 | Backend ↔ PostgreSQL | Prisma migration có kiểm soát; unique/index/FK và transaction cho thao tác nhiều bước. |
-| Backend ↔ cổng thanh toán | Tạo giao dịch cọc từ số tiền server tính; callback xác minh chữ ký, mã sự kiện unique, đối chiếu số tiền/đơn, chịu được sự kiện lặp/trễ. |
+| Backend ↔ cổng thanh toán | Tạo QR chuyển khoản toàn bộ sau buổi chụp từ giá snapshot; callback xác minh chữ ký, mã sự kiện unique, đối chiếu số tiền/đơn, chịu được sự kiện lặp/trễ. |
 | Backend ↔ object storage | Presigned upload/download ngắn hạn sau khi kiểm tra quyền; metadata, loại tệp, dung lượng và trạng thái xử lý lưu DB. |
 | Backend ↔ AI API | Chỉ gửi dữ liệu tối thiểu; timeout, giới hạn chi phí, fallback; kết quả là gợi ý và phải đối chiếu catalog/lịch thật. |
 | Backend ↔ SMTP | Gửi thư mời, reset và thông báo; retry/job cho thông báo nghiệp vụ; không dùng email làm nguồn sự thật cho trạng thái đơn. |
@@ -111,7 +117,7 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 | FR-AUTH-04 | Admin, NAG | Admin mời NAG; NAG chấp nhận lời mời, đặt mật khẩu; gửi lại lời mời vô hiệu token trước. | P0 |
 | FR-STUDIO-01 | Admin | Sửa thông tin, giờ mở cửa và chính sách của studio duy nhất; public đọc bản công khai. | P0 |
 | FR-CAT-01 | Admin | CRUD mềm danh mục; chỉ danh mục hoạt động xuất hiện công khai; không xóa cứng khi có gói tham chiếu. | P0 |
-| FR-CAT-02 | Admin | Tạo/sửa/công khai/lưu trữ gói; giá, thời lượng, ảnh và cọc hợp lệ; không công khai trong danh mục ẩn. | P0 |
+| FR-CAT-02 | Admin | Tạo/sửa/công khai/lưu trữ gói; giá, thời lượng và số ảnh hợp lệ; không công khai trong danh mục ẩn. | P0 |
 | FR-CAT-03 | Khách hàng | Xem/tìm/lọc gói công khai, mở chi tiết bằng slug; kết quả không lộ gói nháp/lưu trữ. | P0 |
 | FR-CAT-04 | Admin | Quản lý addon áp dụng cho gói; giá addon được lưu snapshot trong booking khi khách chọn. | P1 |
 | FR-PORT-01 | Admin, NAG | Admin quản lý portfolio studio/NAG; NAG chỉ sửa portfolio cá nhân được cấp quyền; public chỉ xem ảnh đã duyệt. | P1 |
@@ -119,19 +125,19 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 | FR-STAFF-02 | NAG | Xem/sửa hồ sơ của mình; không sửa hồ sơ NAG khác. | P0 |
 | FR-SCH-01 | NAG | Cập nhật lịch tuần, ngày nghỉ và khoảng bận; khoảng trùng/không hợp lệ bị từ chối. | P0 |
 | FR-SCH-02 | Khách hàng, Admin | Tính slot từ giờ studio, lịch NAG, thời lượng/buffer và booking hiện có; kết quả được kiểm tra lại tại lúc ghi đơn. | P0 |
-| FR-BOOK-01 | Khách hàng | Tạo booking từ gói, slot, địa điểm và yêu cầu; lưu snapshot, giữ chỗ có hạn, trả mã đơn. | P0 |
+| FR-BOOK-01 | Khách hàng | Tạo booking từ gói, slot, địa điểm và yêu cầu; lưu snapshot, xác nhận lịch và phân công NAG ngay, trả mã đơn. | P0 |
 | FR-BOOK-02 | Khách hàng | Chỉ xem booking của mình và lịch sử trạng thái; yêu cầu đổi/hủy theo chính sách. | P0 |
-| FR-BOOK-03 | Admin | Xem/lọc đơn, xác nhận/từ chối, đổi lịch, phân công NAG có khả dụng; mọi transition ghi lịch sử. | P0 |
+| FR-BOOK-03 | Admin | Xem/lọc đơn, tạo lịch tại quầy với gói/giá/khách hiện có hoặc khách vãng lai, chọn slot và NAG khả dụng, đổi lịch và phân công; mọi transition ghi lịch sử. | P0 |
 | FR-BOOK-04 | NAG | Xem đơn được phân công, cập nhật tiến độ cho phép; không xem đơn ngoài phân công. | P0 |
-| FR-PAY-01 | Khách hàng | Tạo yêu cầu thanh toán cọc từ số tiền server tính; xem trạng thái đúng; mở QR không làm đơn thành đã thanh toán. | P0 |
-| FR-PAY-02 | Admin | Xem giao dịch, đối soát cọc và số còn lại, ghi nhận thanh toán cuối với chứng từ/audit. | P0 |
+| FR-PAY-01 | Khách hàng, Admin, NAG | Sau `SHOT`, admin hoặc NAG được giao mở QR chuyển khoản toàn bộ từ giá snapshot; riêng lịch tại quầy, admin được mở QR khi `CONFIRMED`. Khách xem QR/trạng thái; mở QR không làm đơn thành đã thanh toán. | P0 |
+| FR-PAY-02 | Admin | Mở QR, xem giao dịch và đối soát khoản sai số tiền, trùng hoặc muộn với audit. | P0 |
 | FR-PAY-03 | — (xử lý kỹ thuật) | Hệ thống chỉ ghi nhận callback hợp lệ một lần; callback sai chữ ký/số tiền/đơn bị từ chối và ghi log. Đây không là use case hoặc tác nhân thứ tư. | P0 |
 | FR-ALBUM-01 | NAG, Admin | Tạo album theo booking, upload preview/thành phẩm, quản lý trạng thái và quyền truy cập file. | P1 |
 | FR-ALBUM-02 | Khách hàng | Xem album của mình, chọn ảnh trong hạn mức gói, ghi chú chỉnh sửa, tải ảnh bàn giao được cấp quyền. | P1 |
 | FR-REVIEW-01 | Khách hàng | Chỉ đánh giá booking hoàn tất, mỗi booking tối đa một đánh giá chính thức. | P1 |
 | FR-REVIEW-02 | Admin | Duyệt/phản hồi đánh giá, xử lý yêu cầu hỗ trợ hoặc khiếu nại và lưu lịch sử. | P1 |
 | FR-NOTIF-01 | Cả ba | Nhận thông báo trong ứng dụng ở các mốc đơn/tiền/album; email gửi nền, lỗi gửi không đảo ngược giao dịch. | P1 |
-| FR-ADMIN-01 | Admin | Dashboard hiển thị số đơn, doanh thu thực nhận, cọc, công nợ, hủy, hiệu suất và việc sắp tới; phân biệt số thực và giá trị đơn. | P1 |
+| FR-ADMIN-01 | Admin | Dashboard hiển thị số đơn, doanh thu thực nhận, công nợ sau chụp, hủy, hiệu suất và việc sắp tới; phân biệt số thực và giá trị đơn. | P1 |
 | FR-AI-01 | Khách hàng | Gợi ý gói và concept từ nhu cầu, chỉ tham chiếu gói đang có; thông báo khi AI không khả dụng. | P2 |
 | FR-AI-02 | NAG, Admin | Phân tích chất lượng ảnh theo batch; kết quả có lý do, là gợi ý, có cache/giới hạn chi phí. | P2 |
 | FR-AUDIT-01 | Admin | Tra cứu lịch sử thay đổi booking, payment, album, nhân sự và cấu hình với người thực hiện/thời điểm. | P1 |
@@ -142,7 +148,7 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 |---|---|---|---|
 | Gói/danh mục công khai | Đọc | Đọc | Đọc/ghi mọi trạng thái |
 | Booking | Tạo, đọc và yêu cầu đổi/hủy **của mình** | Đọc/cập nhật tiến độ **được phân công** | Đọc/điều phối toàn studio |
-| Thanh toán | Tạo cọc/xem **của mình** | Không truy cập chi tiết tiền | Đối soát/ghi nhận |
+| Thanh toán | Xem QR và trạng thái **của mình** | Mở/xem QR **đơn được phân công** sau chụp | Mở QR/đối soát toàn studio |
 | Album/ảnh | Chọn/tải **theo booking của mình** | Upload/xem **theo phân công** | Quản lý theo quyền vận hành |
 | Lịch NAG | Xem slot công khai | Sửa **lịch của mình** | Xem/điều chỉnh theo vận hành |
 | Hồ sơ NAG | Xem phần công khai | Sửa **của mình** | Tạo/sửa/vô hiệu |
@@ -165,7 +171,7 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 **Tác nhân:** Admin; NAG chỉ với portfolio cá nhân được cấp quyền. **Tiền điều kiện:** Phiên hợp lệ; Admin có quyền ghi catalog. **Hậu điều kiện:** Dữ liệu catalog/portfolio hợp lệ và truy vấn public phản ánh trạng thái duyệt.
 
 1. Admin tìm/lọc/phân trang danh mục hoặc gói, mở Dialog danh mục hoặc trang Create/Edit gói.
-2. Hệ thống kiểm tra slug duy nhất, giá/thời lượng/số ảnh/tỷ lệ cọc hợp lệ; `editedPhotoCount ≤ deliveredPhotoCount`.
+2. Hệ thống kiểm tra slug duy nhất, giá/thời lượng/số ảnh hợp lệ; `editedPhotoCount ≤ deliveredPhotoCount`.
 3. Admin lưu bản nháp, công khai, ẩn danh mục hoặc lưu trữ gói; server kiểm tra gói công khai phải ở danh mục hoạt động.
 4. Public API chỉ trả gói `PUBLISHED` trong danh mục hoạt động. Gói đã nằm trong booking vẫn được giữ snapshot dù catalog đổi.
 5. Admin cấu hình addon và giá áp dụng; giá addon được chụp vào booking lúc khách chọn. Admin duyệt/ẩn portfolio studio và portfolio NAG; NAG chỉ sửa nội dung cá nhân được cấp quyền.
@@ -182,32 +188,31 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 
 ### UC-04 — Kiểm tra lịch và tạo booking
 
-**Tác nhân:** Khách hàng. **Tiền điều kiện:** Đăng nhập, gói đang công khai, slot hợp lệ. **Hậu điều kiện:** Tạo đúng một booking với snapshot và hold có hạn, hoặc không tạo gì.
+**Tác nhân:** Khách hàng. **Tiền điều kiện:** Đăng nhập, gói đang công khai, slot hợp lệ. **Hậu điều kiện:** Tạo đúng một booking `CONFIRMED` với giá snapshot, hoặc không tạo gì.
 
 1. Khách chọn gói, ngày/giờ, địa điểm và yêu cầu; hệ thống trả các slot dựa trên giờ studio, lịch NAG, ngày nghỉ, buffer và đơn đã chiếm chỗ.
-2. Khách xác nhận; backend kiểm tra lại gói, giá, cọc, chính sách, slot và quyền trong cùng ranh giới ghi dữ liệu.
-3. Backend tạo booking `PENDING_DEPOSIT`, snapshot giá/thông số/chính sách và hold đến thời điểm hết hạn; trả mã đơn.
-4. Nếu hai khách chọn cùng một slot, chỉ một giao dịch thành công; khách còn lại nhận lỗi xung đột và slot mới. Request lặp với cùng idempotency key không tạo đơn thứ hai.
-5. Nếu hold hết hạn trước khi thanh toán hợp lệ, booking chuyển `EXPIRED` và slot được giải phóng; callback đến muộn chuyển sang xử lý đối soát, không tự chiếm lại slot.
+2. Khách xác nhận; backend kiểm tra lại gói, giá, chính sách, slot và quyền trong giao dịch có khóa theo NAG.
+3. Backend tạo booking `CONFIRMED`, phân công NAG, snapshot giá/thông số/chính sách và chiếm slot ngay. Không tạo hold hay Payment; không thu cọc.
+4. Nếu hai khách chọn cùng slot, chỉ một giao dịch thành công; người còn lại nhận lỗi xung đột. Request lặp cùng idempotency key không tạo đơn thứ hai.
 
-### UC-05 — Thanh toán cọc và đối soát
+### UC-05 — Mở QR và đối soát thanh toán sau buổi chụp
 
-**Tác nhân:** Khách hàng (khởi tạo/xem); Admin (đối soát). **Tiền điều kiện:** Booking còn hiệu lực và cần cọc. **Hậu điều kiện:** Payment độc lập có trạng thái được xác minh, booking chỉ chuyển bước khi điều kiện thanh toán đủ.
+**Tác nhân:** Admin, NAG được phân công (mở/xem QR); Khách hàng (xem QR và trạng thái); Admin (đối soát). **Tiền điều kiện:** Booking ở `SHOT` và có giá snapshot hợp lệ; admin có thể mở sớm ở `CONFIRMED` khi khách chuyển khoản toàn bộ tại quầy. **Hậu điều kiện:** Payment `FINAL` được xác minh đủ tiền; buổi chụp được phép chuyển tiếp.
 
-1. Khách mở yêu cầu thanh toán; backend lấy `depositSnapshotVnd`, tạo payment attempt và QR/link từ adapter.
-2. Việc hiển thị QR **không** làm payment/booking thành công. Khi có callback kỹ thuật, backend xác minh chữ ký, nguồn sự kiện, tham chiếu đơn và số tiền.
-3. Sự kiện hợp lệ đầu tiên được ghi vào `PaymentTransaction` với `providerEventId` unique; payment cập nhật và booking chuyển `DEPOSIT_PAID` trong transaction phù hợp.
-4. Callback lặp được phản hồi idempotent; chữ ký sai/số tiền sai/đơn hết hạn được log và đưa vào diện xử lý, không ghi nhận tự động.
-5. Admin xem giao dịch và ghi nhận phần tiền còn lại bằng tiền mặt/chuyển khoản với người thao tác, chứng từ và thời điểm. Không xây ví hoặc số dư khách.
+1. Sau khi đánh dấu chụp xong, admin hoặc NAG được giao bấm mở QR. Với khách thanh toán ngay tại quầy, chỉ admin mở QR lúc `CONFIRMED`. Backend tính toàn bộ số tiền phải thu từ giá snapshot, tạo hoặc trả lại một Payment `FINAL/PENDING` với mã duy nhất.
+2. Khách quét VietQR chứa tài khoản, số tiền và nội dung chuyển khoản. Việc hiển thị QR không ghi nhận doanh thu.
+3. Webhook SePay hợp lệ, đúng mã và số tiền mới ghi `SUCCEEDED` vào Payment và `PaymentTransaction` trong giao dịch có khóa. Callback lặp không ghi tiền lần hai.
+4. Sai chữ ký bị từ chối; sai số tiền, chuyển trùng hoặc tiền đến sau khi hủy được đánh dấu cần đối soát. Admin xử lý ở module Thanh toán.
+5. Trước khi Payment đủ tiền, server từ chối `SHOT → PHOTO_SELECTION/EDITING`. Sau khi đã đủ, NAG tiếp tục luồng ảnh. Không xây ví hoặc số dư khách.
 
-### UC-06 — Xác nhận, phân công và thực hiện lịch chụp
+### UC-06 — Phân công và thực hiện lịch chụp
 
-**Tác nhân:** Admin, NAG. **Tiền điều kiện:** Booking đã thanh toán cọc hợp lệ; NAG active và khả dụng. **Hậu điều kiện:** Booking có phân công và lịch sử chuyển trạng thái.
+**Tác nhân:** Khách hàng, Admin, NAG. **Tiền điều kiện:** Slot hợp lệ và NAG active/khả dụng. **Hậu điều kiện:** Booking có phân công, trạng thái và lịch sử.
 
-1. Admin xem booking, kiểm tra lại lịch studio và lịch NAG, xác nhận và phân công.
-2. Backend từ chối phân công trùng khoảng thời gian, NAG inactive hoặc đơn không ở trạng thái cho phép.
-3. NAG thấy đúng đơn được giao, cập nhật tiến độ theo transition được phép; mọi bước lưu `BookingStatusHistory`.
-4. Khách có thể yêu cầu đổi/hủy; admin áp dụng chính sách snapshot, kiểm tra slot mới và ghi lý do. Không sửa trực tiếp thời gian/tiền mà bỏ qua lịch sử.
+1. Khi khách đặt lịch, backend kiểm tra và phân công NAG ngay trong giao dịch tạo đơn; admin có thể đổi người phụ trách theo quy tắc kiểm tra xung đột.
+2. NAG thấy đúng đơn được giao, bắt đầu chụp trong cửa sổ cho phép và đánh dấu `SHOT` khi hoàn tất. Mọi bước lưu lịch sử.
+3. Khách có thể yêu cầu đổi/hủy trước giờ chụp; hủy đơn mới không phát sinh phí/cọc/hoàn tiền. Đơn cũ đã cọc dùng snapshot chính sách lịch sử.
+4. Không sửa trực tiếp thời gian, giá hay phân công mà bỏ qua lịch sử và kiểm tra quyền.
 
 ### UC-07 — Album, chọn ảnh và bàn giao
 
@@ -240,7 +245,7 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 
 **Tác nhân:** Admin. **Tiền điều kiện:** Phiên `ADMIN`. **Hậu điều kiện:** Chỉ số và lịch sử thay đổi có thể kiểm chứng từ dữ liệu giao dịch.
 
-1. Admin lọc khoảng thời gian; hệ thống tính booking theo trạng thái, cọc đã nhận, tiền còn lại, doanh thu thực nhận, hủy và hiệu suất NAG từ DB.
+1. Admin lọc khoảng thời gian; hệ thống tính booking theo trạng thái, tiền đã nhận, công nợ sau chụp, doanh thu thực nhận, hủy và hiệu suất NAG từ DB.
 2. Admin mở một chỉ số để xem bản ghi nguồn; tổng giá trị booking được trình bày riêng với tiền đã nhận.
 3. Admin tra audit của các thay đổi quan trọng và tình trạng thông báo; lỗi gửi email không bị diễn giải thành lỗi thanh toán/booking.
 4. Nếu chưa có dữ liệu, dashboard hiển thị trạng thái rỗng, không tạo số giả.
@@ -249,8 +254,8 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 
 | ID | Quy tắc bất biến |
 |---|---|
-| BR-01 | Mọi booking thuộc đúng một khách và một gói; `priceSnapshotVnd`, `depositSnapshotVnd`, thời lượng, ảnh và chính sách không bị cập nhật ngầm khi sửa catalog. |
-| BR-02 | Một slot không thể có hai booking/assignment chiếm dụng cùng tài nguyên tại cùng thời điểm, kể cả hai request đồng thời. Hold hết hạn phải giải phóng slot. |
+| BR-01 | Mọi booking thuộc đúng một khách và một gói; `priceSnapshotVnd`, thời lượng, ảnh và chính sách không bị cập nhật ngầm khi sửa catalog. |
+| BR-02 | Một slot không thể có hai booking/assignment chiếm dụng cùng tài nguyên tại cùng thời điểm, kể cả hai request đồng thời. Đơn mới chiếm slot ngay khi xác nhận. |
 | BR-03 | Booking chỉ chuyển trạng thái theo bảng transition; mỗi lần đổi ghi người thực hiện, thời điểm, lý do và trạng thái cũ/mới. |
 | BR-04 | Trạng thái payment không suy ra từ frontend; chỉ callback xác minh hoặc thao tác admin có audit mới làm thay đổi khoản đã nhận. |
 | BR-05 | `providerEventId` và idempotency key phải unique trong phạm vi phù hợp; callback lặp không nhân đôi tiền/đơn. |
@@ -260,30 +265,24 @@ Mã `Cxx`, `Pxx`, `Axx` trong hình định danh từng use case theo tác nhân
 | BR-09 | NAG `INVITED`/inactive hoặc `isAvailable=false` không được nhận phân công mới. |
 | BR-10 | AI không tự tạo gói/giá/slot, không ra quyết định nghiệp vụ; kết quả không chắc chắn phải được đánh dấu gợi ý. |
 
-**Tham số vận hành để nhóm triển khai thống nhất:** hold mặc định **15 phút** kể từ khi tạo booking; thời điểm hết hạn lưu trên booking và job hết hạn phải idempotent. Tiền cọc tính ở backend bằng `round(priceSnapshotVnd × depositPercentSnapshot / 100)` theo đơn vị đồng; gói cho phép đặt phải có `depositPercent` từ 1 đến 100 như DTO hiện tại. Admin cấu hình giờ studio, vùng phục vụ, buffer chuẩn bị và chính sách đổi/hủy; khi thay đổi chính sách, booking cũ vẫn dùng bản snapshot. Khả dụng được xét theo **tài nguyên cụ thể** (studio/địa điểm và NAG được phân công), không mặc định toàn studio chỉ nhận một đơn tại mọi thời điểm.
+**Tham số vận hành để nhóm triển khai thống nhất:** Đơn mới được xác nhận và phân công ngay; không giữ chỗ chờ cọc. Server khóa theo NAG và kiểm tra xung đột trong giao dịch tạo booking. Giá gói và dịch vụ thêm được lưu snapshot; Payment `FINAL` chỉ tạo sau `SHOT`, đúng toàn bộ số tiền còn phải thu. Admin cấu hình giờ studio, vùng phục vụ, buffer chuẩn bị và chính sách đổi/hủy; booking cũ vẫn dùng snapshot lịch sử. Khả dụng được xét theo tài nguyên cụ thể, không mặc định toàn studio chỉ nhận một đơn tại mọi thời điểm.
 
 ### 5.1. State machine booking mục tiêu
 
 | Từ trạng thái | Sang trạng thái | Người kích hoạt hoặc điều kiện | Kiểm tra bắt buộc |
 |---|---|---|---|
-| Mới tạo | `PENDING_DEPOSIT` | Khách tạo đơn | Slot/giá snapshot/hold hợp lệ. |
-| `PENDING_DEPOSIT` | `DEPOSIT_PAID` | Callback thanh toán đã xác minh | Đúng đơn, đúng số tiền, chưa xử lý sự kiện. |
-| `PENDING_DEPOSIT` | `EXPIRED` | Hết hạn hold | Không có thanh toán cọc hợp lệ trước deadline. |
-| `DEPOSIT_PAID` | `CONFIRMED` | Admin xác nhận/phân công | Lịch studio và NAG còn khả dụng. |
-| `CONFIRMED` | `IN_PROGRESS` | NAG/Admin bắt đầu chụp | Có phân công, đến thời điểm hợp lệ. |
-| `IN_PROGRESS` | `PHOTO_SELECTION` | NAG/Admin mở album preview | Album hợp lệ, quyền upload đúng. |
+| Mới tạo | `CONFIRMED` | Khách đặt lịch | Slot/giá snapshot/NAG hợp lệ; không có cọc hoặc hold. |
+| `CONFIRMED` | `IN_PROGRESS` | NAG bắt đầu | Có phân công, đến thời điểm hợp lệ. |
+| `IN_PROGRESS` | `SHOT` | NAG kết thúc chụp | Buổi chụp đang diễn ra. |
+| `SHOT` | `PHOTO_SELECTION` | NAG gửi preview | Payment `FINAL` đã đủ tiền; có ảnh preview hợp lệ. |
+| `SHOT` | `EDITING` | NAG bỏ qua bước chọn ảnh | Payment `FINAL` đã đủ tiền. |
 | `PHOTO_SELECTION` | `EDITING` | Khách chốt ảnh | Đúng hạn mức và không thiếu ảnh cần chọn. |
-| `PHOTO_SELECTION` | `DELIVERED` | NAG/Admin bàn giao ảnh không cần chỉnh sửa | Gói/khách không yêu cầu sửa; file thành phẩm hợp lệ. |
-| `EDITING` | `DELIVERED` | NAG/Admin bàn giao | File thành phẩm và quyền tải hợp lệ. |
-| `DELIVERED` | `COMPLETED` | Khách xác nhận hoặc quy tắc hết hạn nghiệm thu | Lưu thời điểm và phương thức hoàn tất. |
+| `EDITING` | `DELIVERED` | NAG bàn giao | File thành phẩm và quyền tải hợp lệ. |
+| `DELIVERED` | `COMPLETED` | Admin xác nhận | Lưu thời điểm hoàn tất. |
 | Trạng thái cho phép | `RESCHEDULE_REQUESTED` | Khách yêu cầu đổi | Theo chính sách snapshot; admin duyệt và kiểm tra slot mới. |
-| Trạng thái cho phép | `CANCELLED` | Khách/Admin theo chính sách | Lý do, phí/hoàn tiền và giải phóng lịch được ghi rõ. |
+| Trạng thái cho phép | `CANCELLED` | Khách/Admin theo chính sách | Lý do và giải phóng lịch được ghi rõ; đơn mới trước chụp không có phí cọc. |
 
-`PaymentStatus` và `AlbumStatus` là state machine độc lập. Nhóm phải chốt transition hoàn tiền, callback đến muộn và tự động hoàn tất album trước khi code migration/API tương ứng; không thêm trạng thái bằng cách cho phép chuyển tùy ý.
-
-![Sơ đồ trạng thái booking](diagrams/state-booking.svg)
-
-*Hình 5.1. Các bước chuyển chính của Booking; bảng trên là nguồn quy tắc chi tiết.* [Nguồn PlantUML](diagrams/state-booking.puml).
+`PENDING_DEPOSIT`, `DEPOSIT_PAID`, `EXPIRED` và hold vẫn được backend đọc cho **đơn lịch sử**; đơn mới không đi qua các trạng thái này.
 
 ### 5.2. Ràng buộc dữ liệu chính
 
@@ -338,7 +337,7 @@ Các ngưỡng dưới đây là **mục tiêu nghiệm thu đề xuất** cho m
 | AT-01 | Khách xem gói nháp và gói trong danh mục ẩn | Cả hai không xuất hiện ở API public; admin vẫn thấy. |
 | AT-02 | Admin mời NAG, dùng link, dùng lại link, gửi lại lời mời | Lần đầu kích hoạt; link cũ/dùng lại bị từ chối; link mới hợp lệ. |
 | AT-03 | Hai khách cùng chốt một slot trên cùng tài nguyên sức chứa một | Một thành công, một nhận xung đột; không có hai đơn chiếm chỗ. |
-| AT-04 | Khách tạo đơn rồi mở QR, chưa thanh toán | Booking vẫn `PENDING_DEPOSIT`; không ghi doanh thu/cọc. |
+| AT-04 | Khách tạo đơn, NAG chụp xong và mở QR, chưa chuyển tiền | Booking ở `SHOT`, Payment `PENDING`; không ghi doanh thu, không chuyển sang xử lý ảnh. |
 | AT-05 | Callback hợp lệ gửi lặp, callback giả và callback sai số tiền | Chỉ giao dịch hợp lệ đầu tiên ghi tiền; các sự kiện khác bị từ chối/đánh dấu xử lý. |
 | AT-06 | Admin phân công NAG bận/inactive | Server từ chối, đơn giữ trạng thái cũ. |
 | AT-07 | NAG A truy cập album của đơn NAG B; khách A truy cập đơn khách B | API từ chối, không trả metadata hoặc signed URL. |

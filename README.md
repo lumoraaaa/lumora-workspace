@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, không gian làm việc cho nhiếp ảnh gia, đặt lịch khách hàng có giữ chỗ và thanh toán cọc sandbox. Album khách hàng thuộc module tiếp theo.
+Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, Media, không gian làm việc cho nhiếp ảnh gia, đặt lịch khách hàng xác nhận ngay và thanh toán toàn bộ bằng QR sau buổi chụp (sandbox khi chạy local).
 
 ## Yêu cầu
 
@@ -38,13 +38,19 @@ Portfolio: `/portfolio` (công khai), `/staff/portfolio` (NAG) và `/admin/portf
 
 Bài viết: `/blog` (công khai) và `/admin/articles` (soạn thảo, xuất bản). Xem [hướng dẫn module bài viết](docs/articles-module.md) để áp dụng migration, sử dụng editor và API ảnh.
 
+Media: `/admin/media` và `/staff/media` để tải ảnh riêng, tìm ảnh trong portfolio, buổi chụp và bài viết theo quyền; xem [hướng dẫn module Media](docs/media-module.md).
+
+Album khách hàng: `/account/albums` để xem các bộ ảnh của mình, chọn ảnh preview, yêu cầu chỉnh sửa và tải ảnh thành phẩm sau bàn giao. Xem [hướng dẫn Album](docs/customer-albums.md).
+
+Đánh giá và hỗ trợ: khách đánh giá booking hoàn tất ở trang chi tiết đơn, gửi và theo dõi yêu cầu tại `/account/support`; admin kiểm duyệt tại `/admin/reviews` và xử lý ticket tại `/admin/support`. Xem [hướng dẫn module hậu mãi](docs/reviews-support.md).
+
 Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/bookings`; admin tạo và phân công ở `/admin/bookings`. Chạy `pnpm db:seed:shoots` để thêm 3 công việc mẫu trong local sau khi đã có NAG active. Xem [hướng dẫn không gian nhiếp ảnh gia](docs/photographer-workspace.md).
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
 
-Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy đơn còn chờ cọc hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói, add-on và chính sách tại thời điểm đặt, kiểm tra xung đột và giữ chỗ 15 phút. Xem [hướng dẫn module đặt lịch](docs/booking-module.md).
+Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy trước giờ chụp hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói/add-on tại thời điểm đặt và kiểm tra xung đột slot trước khi xác nhận. Xem [quy trình đặt lịch và thanh toán mới](docs/payment-after-shoot.md).
 
-Thanh toán cọc thật qua **SePay**: khách quét VietQR chuyển khoản, webhook SePay (HMAC-SHA256 hoặc API Key) tự ghi nhận cọc đúng một lần. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Khách hủy đơn đã cọc theo các mốc hoàn cọc admin cấu hình ở `/admin/settings`; khoản hoàn được tạo tự động và được xác nhận khi SePay báo tiền ra có mã hoàn. Admin xem hàng đợi hoàn tiền, giao dịch ngân hàng cần đối soát, ghi nhận khoản còn lại ở `/admin/payments`. Xem [hướng dẫn PaymentModule](docs/payment-module.md).
+Sau khi nhiếp ảnh gia hoàn tất buổi chụp, admin hoặc người được phân công mở QR cho khách chuyển khoản **toàn bộ**. Webhook SePay (HMAC-SHA256 hoặc API Key) đối chiếu mã và số tiền, ghi nhận một lần; khách và nhân viên thấy trạng thái trong hệ thống. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Admin đối soát giao dịch tại `/admin/payments`. Đơn cũ đã cọc vẫn giữ luồng hoàn tiền lịch sử. Xem [quy trình thanh toán mới](docs/payment-after-shoot.md) và [chi tiết PaymentModule](docs/payment-module.md).
 
 Kiểm tra dịch vụ:
 
