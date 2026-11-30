@@ -42,6 +42,8 @@ Media: `/admin/media` và `/staff/media` để tải ảnh riêng, tìm ảnh tr
 
 Album khách hàng: `/account/albums` để xem các bộ ảnh của mình, chọn ảnh preview, yêu cầu chỉnh sửa và tải ảnh thành phẩm sau bàn giao. Xem [hướng dẫn Album](docs/customer-albums.md).
 
+Thành viên & phân quyền: `/admin/members` để mời quản trị viên hoặc nhiếp ảnh gia, đổi vai trò, khoá tài khoản, thu hồi phiên đăng nhập và xem ma trận quyền sinh trực tiếp từ guard của API. Xem [hướng dẫn module phân quyền](docs/members-module.md).
+
 Đánh giá và hỗ trợ: khách đánh giá booking hoàn tất ở trang chi tiết đơn, gửi và theo dõi yêu cầu tại `/account/support`; admin kiểm duyệt tại `/admin/reviews` và xử lý ticket tại `/admin/support`. Xem [hướng dẫn module hậu mãi](docs/reviews-support.md).
 
 Trợ lý AI tư vấn: widget trên trang công khai và `/account`, cấu hình tại `/admin/ai/settings`. Tắt mặc định; đặt `AI_CHAT_ENABLED=true` và `AI_ANTHROPIC_API_KEY` (hoặc `AI_CHAT_PROVIDER=fake` để chạy demo không cần key). Xem [hướng dẫn module trợ lý AI](docs/ai-assistant-module.md) và [kế hoạch](docs/AI_ASSISTANT_PLAN.md).
