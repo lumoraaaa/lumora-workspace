@@ -44,6 +44,16 @@ Album khách hàng: `/account/albums` để xem các bộ ảnh của mình, ch�
 
 Đánh giá và hỗ trợ: khách đánh giá booking hoàn tất ở trang chi tiết đơn, gửi và theo dõi yêu cầu tại `/account/support`; admin kiểm duyệt tại `/admin/reviews` và xử lý ticket tại `/admin/support`. Xem [hướng dẫn module hậu mãi](docs/reviews-support.md).
 
+Trợ lý AI tư vấn: widget trên trang công khai và `/account`, cấu hình tại `/admin/ai/settings`. Tắt mặc định; đặt `AI_CHAT_ENABLED=true` và `AI_ANTHROPIC_API_KEY` (hoặc `AI_CHAT_PROVIDER=fake` để chạy demo không cần key). Xem [hướng dẫn module trợ lý AI](docs/ai-assistant-module.md) và [kế hoạch](docs/AI_ASSISTANT_PLAN.md).
+
+Kho tri thức (RAG) cho trợ lý được quản lý tại `/admin/ai/knowledge`, với Playground và trang giám sát đi kèm.
+
+- PostgreSQL cần extension pgvector. `infra/compose.yaml` đã build sẵn image có pgvector; sau khi kéo code, chạy `docker compose -f infra/compose.yaml build postgres` một lần.
+- Embedding mặc định là OpenAI `text-embedding-3-small`, cần đặt `AI_OPENAI_API_KEY`.
+- Đồng bộ nội dung website vào kho bằng `pnpm db:seed:knowledge` hoặc nút "Đồng bộ từ website".
+
+Xem [hướng dẫn kho tri thức](docs/ai-knowledge-base.md).
+
 Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/bookings`; admin tạo và phân công ở `/admin/bookings`. Chạy `pnpm db:seed:shoots` để thêm 3 công việc mẫu trong local sau khi đã có NAG active. Xem [hướng dẫn không gian nhiếp ảnh gia](docs/photographer-workspace.md).
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
@@ -91,3 +101,7 @@ git clone --recurse-submodules https://github.com/lumoraaaa/lumora-workspace.git
 ```
 
 Khi làm việc trong một submodule, commit và push thay đổi ở repo đó trước, sau đó cập nhật commit tham chiếu trong repo workspace. Mỗi submodule vẫn giữ remote và lịch sử Git riêng.
+
+## Cấu hình môi trường
+
+Sao chép `backend/.env.example` thành `backend/.env` và `frontend/.env.example` thành `frontend/.env.local`, rồi chỉnh giá trị local. Cách đặt tên, biến production và bảng migration xem [hướng dẫn cấu hình](docs/configuration.md). `NEXT_PUBLIC_API_URL` được đóng vào frontend tại build time.

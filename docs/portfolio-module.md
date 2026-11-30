@@ -27,7 +27,7 @@ Danh sách hỗ trợ `q`, `page`, `perPage`, `sort`, `order`; danh sách quản
 3. Client gọi `complete`. Backend kiểm tra object tồn tại, dung lượng, MIME và chữ ký file trước khi chuyển ảnh sang `READY`. URL tự nhập không được dùng để gắn ảnh.
 4. API trả signed URL xem ảnh có hạn 15 phút. Bucket phải giữ private. File sai hoặc chưa xác thực không được trả về public.
 
-`pnpm infra:up` chạy S3Proxy có xác thực bằng AWS SigV4 tại `localhost:9000`; bucket local được tạo khi upload đầu tiên. Cấu hình từ `backend/.env.example`: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`. Endpoint phải truy cập được từ cả backend lẫn browser vì signed upload và ảnh được dùng trực tiếp trên browser. Với storage production, tạo bucket private trước, cấu hình CORS cho origin frontend với `PUT`, `GET`, `HEAD` và `Content-Type`, cấp quyền tối thiểu cho backend. Production bắt buộc khai báo đầy đủ biến S3.
+`pnpm infra:up` chạy S3Proxy có xác thực bằng AWS SigV4 tại `localhost:9000`; bucket local được tạo khi upload đầu tiên. Cấu hình từ `backend/.env.example`: `STORAGE_S3_ENDPOINT`, `STORAGE_S3_REGION`, `STORAGE_S3_BUCKET`, `STORAGE_S3_ACCESS_KEY`, `STORAGE_S3_SECRET_KEY`. Endpoint phải truy cập được từ cả backend lẫn browser vì signed upload và ảnh được dùng trực tiếp trên browser. Với storage production, tạo bucket private trước, cấu hình CORS cho origin frontend với `PUT`, `GET`, `HEAD` và `Content-Type`, cấp quyền tối thiểu cho backend. Production bắt buộc khai báo đầy đủ biến S3.
 
 ## Dữ liệu mẫu local
 

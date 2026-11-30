@@ -1,6 +1,8 @@
 services:
   postgres:
-    image: postgres:17-alpine
+    # postgres:17-alpine + pgvector (infra/postgres/Dockerfile).
+    build: ./postgres
+    image: lumora-postgres:17-pgvector
     environment:
       POSTGRES_DB: lumora
       POSTGRES_USER: lumora

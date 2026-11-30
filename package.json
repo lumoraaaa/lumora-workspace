@@ -9,8 +9,8 @@
     "dev": "pnpm --parallel --filter frontend --filter backend dev",
     "build": "pnpm --recursive --filter frontend --filter backend build",
     "lint": "pnpm --recursive --filter frontend --filter backend lint",
-    "format": "prettier --write backend/src backend/test backend/prisma/seed.ts backend/prisma/seed-portfolio.ts backend/prisma/seed-articles.ts backend/prisma/seed-shoots.ts backend/prisma.config.ts frontend/app frontend/components frontend/lib frontend/next.config.ts",
-    "format:check": "prettier --check backend/src backend/test backend/prisma/seed.ts backend/prisma/seed-portfolio.ts backend/prisma/seed-articles.ts backend/prisma/seed-shoots.ts backend/prisma.config.ts frontend/app frontend/components frontend/lib frontend/next.config.ts",
+    "format": "prettier --write backend/src backend/test backend/prisma/seed.ts backend/prisma/seed-portfolio.ts backend/prisma/seed-articles.ts backend/prisma/seed-shoots.ts backend/prisma/seed-knowledge.ts backend/prisma.config.ts frontend/app frontend/components frontend/lib frontend/next.config.ts",
+    "format:check": "prettier --check backend/src backend/test backend/prisma/seed.ts backend/prisma/seed-portfolio.ts backend/prisma/seed-articles.ts backend/prisma/seed-shoots.ts backend/prisma/seed-knowledge.ts backend/prisma.config.ts frontend/app frontend/components frontend/lib frontend/next.config.ts",
     "test": "pnpm --filter backend test",
     "test:e2e": "pnpm --filter backend test:e2e",
     "db:generate": "pnpm --filter backend db:generate",
@@ -19,6 +19,7 @@
     "db:seed:portfolio": "pnpm --filter backend db:seed:portfolio",
     "db:seed:articles": "pnpm --filter backend db:seed:articles",
     "db:seed:shoots": "pnpm --filter backend db:seed:shoots",
+    "db:seed:knowledge": "pnpm --filter backend db:seed:knowledge",
     "infra:up": "docker compose -f infra/compose.yaml up -d",
     "infra:down": "docker compose -f infra/compose.yaml down"
   },

@@ -21,8 +21,8 @@ Module triển khai FR-PAY-01–03 trong SRS v3.1. Có hai nhà cung cấp, ch�
 
 `POST /api/v1/payment-webhooks/sepay` (public, không cần cookie). Xác thực theo cấu hình trên my.sepay.vn:
 
-- `SEPAY_WEBHOOK_AUTH=hmac` (khuyên dùng): kiểm tra `X-SePay-Signature: sha256=<hex>` = HMAC-SHA256(`SEPAY_WEBHOOK_SECRET`, `${X-SePay-Timestamp}.${raw body}`) và timestamp lệch không quá 5 phút. API bật `rawBody` để ký trên đúng byte SePay gửi.
-- `SEPAY_WEBHOOK_AUTH=apikey`: kiểm tra `Authorization: Apikey <SEPAY_API_KEY>`.
+- `PAYMENT_SEPAY_WEBHOOK_AUTH=hmac` (khuyên dùng): kiểm tra `X-SePay-Signature: sha256=<hex>` = HMAC-SHA256(`PAYMENT_SEPAY_WEBHOOK_SECRET`, `${X-SePay-Timestamp}.${raw body}`) và timestamp lệch không quá 5 phút. API bật `rawBody` để ký trên đúng byte SePay gửi.
+- `PAYMENT_SEPAY_WEBHOOK_AUTH=apikey`: kiểm tra `Authorization: Apikey <PAYMENT_SEPAY_API_KEY>`.
 
 Sai xác thực → 401, SePay sẽ gửi lại. Hợp lệ → HTTP 200 `{"success": true, …}` theo yêu cầu của SePay.
 
@@ -34,7 +34,7 @@ Mỗi giao dịch được lưu đúng một lần trong `BankTransaction` (khó
 | `MATCHED_REFUND`  | Tiền ra có mã `LMHT…` của một khoản hoàn đang chờ, đúng số tiền.                                                       |
 | `NEEDS_REVIEW`    | Sai số tiền, chuyển hai lần, tiền đến sau khi đơn hết hạn/hủy (`LATE_PAID`), hoặc chuyển trùng một khoản hoàn đã xong. |
 | `UNMATCHED`       | Có/không có mã nhưng không thuộc khoản nào.                                                                            |
-| `IGNORED`         | Giao dịch của tài khoản khác `SEPAY_ACCOUNT_NUMBER`, hoặc tiền ra không mang mã hoàn.                                  |
+| `IGNORED`         | Giao dịch của tài khoản khác `PAYMENT_SEPAY_ACCOUNT_NUMBER`, hoặc tiền ra không mang mã hoàn.                                  |
 
 Mã được tìm trong trường `code` rồi trong `content` (không phân biệt hoa thường, bỏ qua ký tự phân cách mà ngân hàng chèn thêm). Ghi Payment, PaymentTransaction và BankTransaction nằm trong cùng transaction có khóa hàng ShootBooking → Payment; gửi lặp hoặc gửi đồng thời chỉ ghi tiền một lần (AT-05). Tiền đến muộn **không chiếm lại slot**.
 
@@ -98,13 +98,13 @@ Tiền đến muộn hoặc cần đối soát: admin dùng **Tạo yêu cầu h
 
 ```env
 PAYMENT_PROVIDER=sepay
-SEPAY_BANK_CODE=MBBank            # short_name trong https://qr.sepay.vn/banks.json
-SEPAY_ACCOUNT_NUMBER=0123456789
-SEPAY_ACCOUNT_NAME=LUMORA STUDIO
-SEPAY_WEBHOOK_AUTH=hmac           # hoặc apikey
-SEPAY_WEBHOOK_SECRET=<secret key của webhook>
-# SEPAY_API_KEY=<api key> khi dùng apikey
-# SEPAY_PAYMENT_CODE_PREFIX=LMR, SEPAY_REFUND_CODE_PREFIX=LMHT (mặc định)
+PAYMENT_SEPAY_BANK_CODE=MBBank            # short_name trong https://qr.sepay.vn/banks.json
+PAYMENT_SEPAY_ACCOUNT_NUMBER=0123456789
+PAYMENT_SEPAY_ACCOUNT_NAME=LUMORA STUDIO
+PAYMENT_SEPAY_WEBHOOK_AUTH=hmac           # hoặc apikey
+PAYMENT_SEPAY_WEBHOOK_SECRET=<secret key của webhook>
+# PAYMENT_SEPAY_API_KEY=<api key> khi dùng apikey
+# PAYMENT_SEPAY_PAYMENT_CODE_PREFIX=LMR, PAYMENT_SEPAY_REFUND_CODE_PREFIX=LMHT (mặc định)
 ```
 
 Backend dừng khởi động nếu `PAYMENT_PROVIDER=sepay` mà thiếu cấu hình, nếu production không dùng SePay, hoặc nếu hai tiền tố chồng nhau. Môi trường local chỉ nhận webhook khi API được public (ví dụ qua tunnel); có thể tự gửi webhook ký HMAC giống `test/sepay-cancellation.e2e-spec.ts` để thử.
