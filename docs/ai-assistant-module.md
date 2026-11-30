@@ -7,11 +7,22 @@ Trạng thái: **Phase 0 + Phase 1** của [kế hoạch](AI_ASSISTANT_PLAN.md).
 1. Áp dụng migration `20261129200000_ai_assistant`: `pnpm db:migrate`.
 2. Trong `backend/.env`:
    - Dùng Claude thật: `AI_CHAT_ENABLED=true`, `AI_CHAT_PROVIDER=anthropic`, `AI_CHAT_MODEL=claude-haiku-5-5`, `AI_ANTHROPIC_API_KEY=<key>`.
+   - Dùng OpenAI: `AI_CHAT_ENABLED=true`, `AI_CHAT_PROVIDER=openai`, `AI_OPENAI_API_KEY=<key>`; để trống `AI_CHAT_MODEL` để dùng `gpt-6-luna`. Khoá này dùng chung với embedding của kho tri thức.
    - Hoặc chạy demo không cần key: `AI_CHAT_ENABLED=true`, `AI_CHAT_PROVIDER=fake`, `AI_CHAT_MODEL=fake`. Kịch bản demo chỉ hiện danh sách gói hoặc thông tin liên hệ.
 3. Khởi động lại backend. Widget "Tư vấn cùng Lumora" xuất hiện ở góc phải dưới các trang công khai và `/account`; nó ẩn ở `/admin`, `/staff`, `/pay/`.
 4. Admin chỉnh tại **AI & Tự động hóa → Trợ lý AI** (`/admin/ai/settings`): bật/tắt, cho phép khách chưa đăng nhập, model, giới hạn số lượt, ngân sách ngày và ngân sách mỗi cuộc trò chuyện.
 
 Trợ lý chỉ hoạt động khi đủ cả ba điều kiện: `AI_CHAT_ENABLED=true`, công tắc admin bật, và nhà cung cấp có API key. Thiếu điều kiện nào thì `GET /api/v1/ai/status` trả `enabled: false` và widget không hiển thị. Production từ chối `AI_CHAT_PROVIDER=fake`.
+
+## Nhà cung cấp OpenAI
+
+Admin có thể chuyển giữa Anthropic và OpenAI ngay tại `/admin/ai/settings`; nhà cung cấp chưa có API key được ghi "chưa có key" và trợ lý sẽ tắt cho tới khi có key. Khi đổi nhà cung cấp mà không chọn model, hệ thống tự dùng model mặc định của nhà cung cấp đó để không gửi nhầm tên model Claude sang OpenAI.
+
+- Adapter `providers/openai.provider.ts` gọi **Responses API** (`POST /v1/responses`, stream SSE, `store: false`) vì các model GPT mới chỉ hỗ trợ gọi công cụ qua API này. Lời nhắc hệ thống phần cố định được đặt trước để tận dụng bộ nhớ đệm prompt tự động của OpenAI.
+- Model gợi ý: `gpt-6-luna` (mặc định, rẻ nhất) và `gpt-6.1-terra`. Có thể nhập tên model khác; nhớ khai giá trong bảng giá model để tính ngân sách đúng.
+- Model suy luận (GPT-5 trở lên, dòng o) không nhận temperature: adapter bỏ temperature, đặt mức suy luận `low` và cộng thêm 2.048 token vào giới hạn đầu ra cho phần suy luận. Nếu model từ chối một tham số tùy chọn (temperature/reasoning), adapter tự gửi lại một lần không có tham số đó.
+- Giá mặc định (USD / 1 triệu token, kiểm tra ngày 30/11/2026): `gpt-6-luna` 0,10 vào / 0,01 vào đã cache / 0,50 ra; `gpt-6.1-terra` 1 / 0,05 / 5. Prompt trên 272K token tính 2× giá vào và 1,5× giá ra.
+- `AI_OPENAI_BASE_URL` có thể trỏ tới cổng tương thích OpenAI có hỗ trợ Responses API.
 
 ## Kiến trúc
 
@@ -23,7 +34,7 @@ frontend/app/admin/ai/settings      trang cấu hình
 backend/src/modules/ai/
   ai.controller.ts                  /ai/* (SSE) và /admin/ai/settings
   orchestrator/                     vòng lặp tool, system prompt, guardrail
-  providers/                        LlmProvider: Anthropic (fetch, không SDK), Fake; bảng giá
+  providers/                        LlmProvider: Anthropic, OpenAI (fetch, không SDK), Fake; bảng giá
   tools/                            tool đọc dữ liệu từ Catalog/Availability/Studio
   ai-settings.service.ts            cấu hình hiệu lực (env + DB)
   ai-limits.service.ts              rate limit, khóa lượt, ngân sách ngày (Redis)
