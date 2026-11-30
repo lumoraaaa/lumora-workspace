@@ -1,5 +1,7 @@
 # PaymentModule — thanh toán, hoàn tiền và đối soát
 
+> **Cập nhật 01/12/2026:** luồng đặt cọc đã bị gỡ khỏi hệ thống cùng dữ liệu đơn cũ. Xem [hai cách thanh toán](payment-options.md); các mục về cọc bên dưới chỉ còn giá trị tham khảo.
+
 > Quy trình đơn mới đã đổi: [thanh toán toàn bộ qua QR sau buổi chụp](payment-after-shoot.md). Mục “Luồng đặt cọc” và chính sách hoàn cọc bên dưới chỉ còn dành cho đơn cũ.
 
 Module triển khai FR-PAY-01–03 trong SRS v3.1. Có hai nhà cung cấp, chọn bằng `PAYMENT_PROVIDER`:

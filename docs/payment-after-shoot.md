@@ -1,5 +1,7 @@
 # Quy trình đặt lịch và thanh toán sau buổi chụp
 
+> **Đã thay thế (01/12/2026):** khách chọn thanh toán ngay hoặc sau buổi chụp; đặt cọc đã bị gỡ. Xem [hai cách thanh toán](payment-options.md).
+
 Quyết định nghiệp vụ ngày 28/11/2026. Tài liệu này thay thế mọi yêu cầu đặt cọc, giữ chỗ chờ cọc và thu phần còn lại trong SRS v3.1, `booking-module.md` và `payment-module.md` đối với **đơn mới**. Dữ liệu và API của đơn cũ vẫn được giữ để lịch sử, hoàn tiền và đối soát hoạt động.
 
 ## Quy tắc

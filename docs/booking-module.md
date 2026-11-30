@@ -1,5 +1,7 @@
 # Đặt lịch khách hàng
 
+> **Cập nhật 01/12/2026:** không còn đặt cọc. Khách chọn thanh toán ngay (giữ lịch 30 phút) hoặc sau buổi chụp; xem [hai cách thanh toán](payment-options.md).
+
 > Quy trình đơn mới đã đổi: [đặt lịch xác nhận ngay và thanh toán toàn bộ sau buổi chụp](payment-after-shoot.md). Các đoạn mô tả giữ chỗ/chờ cọc dưới đây chỉ áp dụng để hiểu và vận hành đơn cũ.
 
 Module này triển khai phần đặt lịch cơ bản theo FR-BOOK-01/02, FR-CAT-04 và AT-03 của SRS v3.1. Khách đăng nhập với role `CUSTOMER` chọn gói công khai, dịch vụ bổ sung, ngày, khung giờ, địa điểm và ghi chú trên `/booking`. Trang `/account/bookings` hiển thị đơn của chính họ, còn `/account/bookings/:id` hiển thị chi tiết, giá/chính sách đã chốt và lịch sử trạng thái. Khách có thể hủy đơn chờ cọc, đã cọc hoặc đã xác nhận (trước giờ chụp) với lý do; hệ thống nhả giữ chỗ ngay và tính phí/hoàn tiền theo chính sách hủy đã lưu khi đặt.

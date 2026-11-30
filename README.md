@@ -1,6 +1,6 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, Media, không gian làm việc cho nhiếp ảnh gia, đặt lịch khách hàng xác nhận ngay và thanh toán toàn bộ bằng QR sau buổi chụp (sandbox khi chạy local).
+Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, Media, không gian làm việc cho nhiếp ảnh gia, đặt lịch với hai cách thanh toán toàn bộ: ngay khi đặt (giữ lịch 30 phút) hoặc sau buổi chụp, qua QR (sandbox khi chạy local).
 
 ## Yêu cầu
 
@@ -63,9 +63,9 @@ Không gian nhiếp ảnh gia: `/staff/profile`, `/staff/schedule`, `/staff/book
 
 Lịch trống công khai của gói chụp được tính từ dữ liệu thật tại `GET /api/v1/availability`; trang chi tiết gói hiển thị các khung giờ tham khảo. Xem [phạm vi và giới hạn hiện tại](docs/availability-module.md).
 
-Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy trước giờ chụp hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói/add-on tại thời điểm đặt và kiểm tra xung đột slot trước khi xác nhận. Xem [quy trình đặt lịch và thanh toán mới](docs/payment-after-shoot.md).
+Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy trước giờ chụp hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói/add-on tại thời điểm đặt và kiểm tra xung đột slot trước khi xác nhận. Khi đặt, khách chọn thanh toán ngay hoặc sau buổi chụp; xem [hai cách thanh toán](docs/payment-options.md).
 
-Sau khi nhiếp ảnh gia hoàn tất buổi chụp, admin hoặc người được phân công mở QR cho khách chuyển khoản **toàn bộ**. Webhook SePay (HMAC-SHA256 hoặc API Key) đối chiếu mã và số tiền, ghi nhận một lần; khách và nhân viên thấy trạng thái trong hệ thống. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Admin đối soát giao dịch tại `/admin/payments`. Đơn cũ đã cọc vẫn giữ luồng hoàn tiền lịch sử. Xem [quy trình thanh toán mới](docs/payment-after-shoot.md) và [chi tiết PaymentModule](docs/payment-module.md).
+Đơn thanh toán ngay hiện QR ngay sau khi đặt và tự hủy nếu quá 30 phút chưa trả. Đơn thanh toán sau: khi nhiếp ảnh gia hoàn tất buổi chụp, admin hoặc người được phân công mở QR cho khách chuyển khoản **toàn bộ**. Webhook SePay (HMAC-SHA256 hoặc API Key) đối chiếu mã và số tiền, ghi nhận một lần; khách và nhân viên thấy trạng thái trong hệ thống. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Admin đối soát giao dịch tại `/admin/payments`. Đơn đã trả trước bị hủy được hoàn theo mốc hủy của studio. Xem [hai cách thanh toán](docs/payment-options.md) và [chi tiết PaymentModule](docs/payment-module.md).
 
 Kiểm tra dịch vụ:
 
