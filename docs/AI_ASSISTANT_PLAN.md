@@ -1065,7 +1065,7 @@ Kiểu `UiBlock` và SSE event nên định nghĩa một lần ở backend (zod)
 - **Launcher:** nút tròn 56px góc phải dưới, nền brown `#8e6126`, icon `Sparkles`/`MessageCircle` (lucide), nhãn "Tư vấn cùng Lumora" hiện khi hover (desktop). Tôn trọng `prefers-reduced-motion`.
 - **Desktop (≥768px):** panel nổi 400×640px (tối đa `100vh − 96px`), bo `rounded-[22px]`, viền `#ded3bf`, nền paper `#fffaf0`, đổ bóng như `lmBrownPill`.
 - **Mobile:** `Sheet`/`Drawer` (vaul) toàn màn hình, composer dính đáy, xử lý `env(safe-area-inset-bottom)` và bàn phím ảo (`visualViewport`).
-- **Header panel:** logo chữ "Lumora" font `lm-display` (Cormorant), dòng phụ "Trợ lý tư vấn · trả lời bằng dữ liệu của studio", nút làm mới hội thoại, nút đóng.
+- **Header panel:** logo chữ "Lumora" font `lm-display` (Cormorant), dòng phụ "Lumora Assistant · Trợ lý dịch vụ khách hàng", nút làm mới hội thoại, nút đóng.
 - **Tin nhắn:** `Message` + `Bubble` (`components/ui`). Khách: bubble brown, chữ cream; trợ lý: bubble `variant="outline"` trên nền paper, chữ ink. Nội dung trợ lý render markdown tối giản (đậm, danh sách, link nội bộ), **không** render HTML.
 - **Trạng thái tool:** dòng `Trace` nhỏ ("Đang kiểm tra lịch trống ngày 05/12…"), không lộ tên kỹ thuật.
 - **Composer:** `Textarea` tự giãn tối đa 4 dòng, giới hạn 1000 ký tự, Enter gửi / Shift+Enter xuống dòng, nút dừng khi đang stream.
