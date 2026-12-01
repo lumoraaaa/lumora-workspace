@@ -1,0 +1,275 @@
+[
+  {
+    "id": "we-wedding-editorial",
+    "kind": "openverse",
+    "query": "wedding editorial photographer",
+    "creator": "carlosmontesdeocahairandmakeupstudio",
+    "title_pattern": "^Carlos Montesdeoca Hair & Makeup Studio and We Wedding P(h)?oto$",
+    "source": "flickr",
+    "category": "wedding",
+    "album_id": "we-wedding-editorial",
+    "album_title": "Ảnh cưới editorial ngoài trời",
+    "album_url": "https://www.flickr.com/photos/113611314@N05/",
+    "max_items": 35,
+    "min_short_edge": 650,
+    "alt": "Khoảnh khắc trong bộ ảnh cưới ngoài trời của We Wedding Photo"
+  },
+  {
+    "id": "celine-maternity",
+    "kind": "openverse",
+    "query": "maternity photoshoot",
+    "creator": "Tiomax80",
+    "title_pattern": "^Céline \\+ Cédric = Boo$",
+    "source": "flickr",
+    "category": "maternity",
+    "album_id": "celine-maternity",
+    "album_title": "Chờ ngày con đến",
+    "album_url": "https://www.flickr.com/photos/69062568@N02/",
+    "max_items": 40,
+    "min_short_edge": 650,
+    "alt": "Bộ ảnh mẹ bầu và gia đình bên nhau trong ánh sáng tự nhiên"
+  },
+  {
+    "id": "sithy-wedding-aj",
+    "kind": "openverse",
+    "query": "Sithy Photography",
+    "creator": "Sithy Photography",
+    "title_pattern": "^AJ[0-9]+$",
+    "source": "flickr",
+    "category": "wedding",
+    "album_id": "sithy-wedding-aj",
+    "album_title": "Phóng sự cưới AJ",
+    "album_url": "https://www.flickr.com/photos/sithyphotography/",
+    "max_items": 140,
+    "min_short_edge": 650,
+    "alt": "Khoảnh khắc trong bộ ảnh cưới AJ của Sithy Photography"
+  },
+  {
+    "id": "sithy-wedding-aa",
+    "kind": "openverse",
+    "query": "Sithy Photography",
+    "creator": "Sithy Photography",
+    "title_pattern": "^AA[0-9]+$",
+    "source": "flickr",
+    "category": "wedding",
+    "album_id": "sithy-wedding-aa",
+    "album_title": "Phóng sự cưới AA",
+    "album_url": "https://www.flickr.com/photos/sithyphotography/",
+    "max_items": 53,
+    "min_short_edge": 650,
+    "alt": "Khoảnh khắc trong bộ ảnh cưới AA của Sithy Photography"
+  },
+  {
+    "id": "family-bzo-2009",
+    "kind": "openverse",
+    "query": "family photo shoot",
+    "creator": "bzo",
+    "title_pattern": "^Family Photo Shoot 2009$",
+    "source": "flickr",
+    "category": "family",
+    "album_id": "family-bzo-2009",
+    "album_title": "Ngày dạo chơi của gia đình",
+    "album_url": "https://www.flickr.com/photos/19982376@N00/",
+    "max_items": 40,
+    "min_short_edge": 650,
+    "alt": "Gia đình vui chơi cùng nhau trong công viên"
+  },
+  {
+    "id": "fashion-daniel-samen",
+    "kind": "openverse",
+    "query": "fashion editorial photography",
+    "creator": "danielviero.com",
+    "title_pattern": "^Samen Dos Santos @ Ford Models",
+    "source": "flickr",
+    "category": "fashion",
+    "album_id": "fashion-daniel-samen",
+    "album_title": "Editorial ngoài trời · Samen Dos Santos",
+    "album_url": "https://www.flickr.com/photos/31762857@N03/",
+    "max_items": 12,
+    "min_short_edge": 650,
+    "alt": "Bộ ảnh thời trang editorial ngoài trời của Daniel Viero"
+  },
+  {
+    "id": "daniel-wedding",
+    "kind": "commons_files",
+    "titles": [
+      "File:Groom gives bride forehead kiss (Unsplash).jpg",
+      "File:Newlyweds at top of stairs (Unsplash).jpg"
+    ],
+    "category": "wedding",
+    "album_id": "daniel-wedding",
+    "album_title": "Hai khoảnh khắc ngày cưới",
+    "album_url": "https://commons.wikimedia.org/wiki/Category:Wedding_photography",
+    "max_items": 2,
+    "min_short_edge": 1000,
+    "alt": "Đôi uyên ương trong ngày cưới, ảnh của Daniel Suarez Photography"
+  },
+  {
+    "id": "commons-family",
+    "kind": "commons_files",
+    "titles": [
+      "File:Family Fern (Unsplash).jpg",
+      "File:Lucas Sankey 2016-10-31 (Unsplash).jpg"
+    ],
+    "category": "family",
+    "album_id": "family-covers",
+    "album_title": "Khoảnh khắc gia đình",
+    "album_url": "https://commons.wikimedia.org/wiki/Category:Family_portraits",
+    "max_items": 2,
+    "min_short_edge": 1000,
+    "alt": "Gia đình trong một khoảnh khắc tự nhiên"
+  },
+  {
+    "id": "commons-maternity",
+    "kind": "commons_files",
+    "titles": [
+      "File:Expecting (Unsplash).jpg",
+      "File:Mom (Unsplash).jpg",
+      "File:A pregnant woman's silhouette (Unsplash OghefWjG96w).jpg"
+    ],
+    "category": "maternity",
+    "album_id": "maternity-covers",
+    "album_title": "Khoảnh khắc mẹ bầu",
+    "album_url": "https://commons.wikimedia.org/wiki/Category:Pregnant_women",
+    "max_items": 3,
+    "min_short_edge": 1000,
+    "alt": "Chân dung mẹ bầu trong ánh sáng tự nhiên"
+  },
+  {
+    "id": "commons-newborn",
+    "kind": "commons_files",
+    "titles": [
+      "File:Newborn Baby (Unsplash).jpg",
+      "File:Newborn baby feet (Unsplash).jpg"
+    ],
+    "category": "newborn",
+    "album_id": "newborn-covers",
+    "album_title": "Những ngày đầu đời",
+    "album_url": "https://commons.wikimedia.org/wiki/Category:Newborn_babies",
+    "max_items": 2,
+    "min_short_edge": 1000,
+    "alt": "Em bé sơ sinh trong buổi chụp nhẹ nhàng"
+  },
+  {
+    "id": "commons-portrait",
+    "kind": "commons_files",
+    "titles": [
+      "File:Black and white portrait (Unsplash).jpg",
+      "File:Monochrome portrait (Unsplash).jpg",
+      "File:Outdoor portrait (Unsplash).jpg",
+      "File:Brunette woman portrait (Unsplash).jpg"
+    ],
+    "category": "portrait",
+    "album_id": "portrait-covers",
+    "album_title": "Chân dung tự nhiên",
+    "album_url": "https://commons.wikimedia.org/wiki/Category:Portrait_photography",
+    "max_items": 4,
+    "min_short_edge": 1000,
+    "alt": "Chân dung cá nhân trong ánh sáng tự nhiên"
+  },
+  {
+    "id": "pexels-vietnam-package-covers",
+    "kind": "pexels_curated",
+    "items": [
+      {
+        "slug": "anh-the-tieu-chuan",
+        "photo_number": 25950418,
+        "page_url": "https://www.pexels.com/photo/portrait-of-woman-wearing-white-shirt-25950418/",
+        "category": "portrait",
+        "author": "Pro5 vn",
+        "title": "Chân dung ảnh thẻ nền sáng",
+        "alt": "Chân dung nữ áo sơ mi trắng trên nền studio"
+      },
+      {
+        "slug": "anh-cv-chuyen-nghiep",
+        "photo_number": 26524778,
+        "page_url": "https://www.pexels.com/photo/man-in-black-suit-26524778/",
+        "category": "portrait",
+        "author": "Pro5 vn",
+        "title": "Chân dung hồ sơ nam",
+        "alt": "Chân dung nam mặc vest đen trong studio"
+      },
+      {
+        "slug": "profile-ca-nhan",
+        "photo_number": 25950553,
+        "page_url": "https://www.pexels.com/photo/studio-shot-of-a-young-elegant-woman-25950553/",
+        "category": "portrait",
+        "author": "Pro5 vn",
+        "title": "Chân dung cá nhân",
+        "alt": "Chân dung nữ trong ánh sáng studio dịu nhẹ"
+      },
+      {
+        "slug": "profile-chuyen-nghiep",
+        "photo_number": 26425577,
+        "page_url": "https://www.pexels.com/photo/portrait-of-a-woman-in-a-white-suit-26425577/",
+        "category": "portrait",
+        "author": "Pro5 vn",
+        "title": "Chân dung thương hiệu cá nhân",
+        "alt": "Chân dung nữ mặc vest trắng trong studio"
+      },
+      {
+        "slug": "san-pham-co-ban",
+        "photo_number": 7170533,
+        "page_url": "https://www.pexels.com/photo/close-up-shot-of-a-black-perfume-on-a-white-surface-7170533/",
+        "category": "product",
+        "author": "Đỗ Tâm",
+        "title": "Sản phẩm nước hoa tối giản",
+        "alt": "Chai nước hoa đen trên nền trắng tối giản"
+      },
+      {
+        "slug": "ky-yeu-co-ban",
+        "photo_number": 30355866,
+        "page_url": "https://www.pexels.com/photo/graduation-portrait-in-hanoi-vietnam-30355866/",
+        "category": "graduation",
+        "author": "Hòa Lê Đình",
+        "title": "Chân dung tốt nghiệp tại Hà Nội",
+        "alt": "Nữ sinh trong ảnh kỷ yếu tốt nghiệp tại Hà Nội"
+      },
+      {
+        "slug": "newborn-dau-doi",
+        "photo_number": 31178577,
+        "page_url": "https://www.pexels.com/photo/adorable-newborn-baby-sleeping-peacefully-in-vietnam-31178577/",
+        "category": "newborn",
+        "author": "Baby MinhChou",
+        "title": "Em bé sơ sinh trong studio",
+        "alt": "Em bé sơ sinh đang ngủ trong bộ ảnh tại Việt Nam"
+      },
+      {
+        "slug": "gia-dinh-dai-gia-dinh",
+        "photo_number": 35986836,
+        "page_url": "https://www.pexels.com/photo/family-portrait-in-traditional-vietnamese-attire-35986836/",
+        "category": "family",
+        "author": "Xuân Quỳnh Đào",
+        "title": "Gia đình Việt ngày sum họp",
+        "alt": "Gia đình Việt nhiều thế hệ trong trang phục truyền thống"
+      },
+      {
+        "slug": "ky-yeu-ngoai-troi",
+        "photo_number": 33361953,
+        "page_url": "https://www.pexels.com/photo/graduation-celebration-in-hanoi-vietnam-33361953/",
+        "category": "graduation",
+        "author": "Anh Lee",
+        "title": "Kỷ yếu ngoài trời tại Hà Nội",
+        "alt": "Nhóm bạn tốt nghiệp chụp kỷ yếu ngoài trời tại Hà Nội"
+      },
+      {
+        "slug": "ky-yeu-tron-ngay",
+        "photo_number": 37324146,
+        "page_url": "https://www.pexels.com/photo/graduation-celebration-at-phan-boi-chau-school-37324146/",
+        "category": "graduation",
+        "author": "Luyên TC",
+        "title": "Khoảnh khắc ngày tốt nghiệp",
+        "alt": "Nhóm học sinh tung mũ mừng tốt nghiệp tại Lâm Đồng"
+      },
+      {
+        "slug": "chien-dich-hinh-anh",
+        "photo_number": 30882648,
+        "page_url": "https://www.pexels.com/photo/elegant-perfume-bottle-with-hand-on-white-background-30882648/",
+        "category": "product",
+        "author": "Đậu Photograph",
+        "title": "Chiến dịch nước hoa tối giản",
+        "alt": "Bộ ảnh sản phẩm nước hoa với bàn tay và phông sáng"
+      }
+    ]
+  }
+]

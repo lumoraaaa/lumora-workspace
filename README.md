@@ -56,7 +56,13 @@ Kịch bản demo 5 phút theo màn hình hiện có:
 4. Đăng nhập khách, mở `/account/bookings` xem lịch sắp tới và lịch đã hoàn tất; vào `/account/albums` xem ảnh, rồi `/account/support` xem yêu cầu hỗ trợ.
 5. Mở `/services`, `/portfolio` và `/blog` để giới thiệu phần nội dung công khai.
 
-Seed tuân theo cách thanh toán hiện có: trả **toàn bộ** ngay hoặc sau buổi chụp, không tạo cọc hay mã khuyến mãi. Hệ thống không có trạng thái `NO_SHOW`, chi nhánh/phòng, hoa hồng và các role makeup, retoucher, lễ tân; seed không tạo dữ liệu giả cho những mục này.
+Seed tuân theo cách thanh toán hiện có: trả **toàn bộ** ngay hoặc sau buổi chụp, không tạo cọc hay mã khuyến mãi. Hệ thống không có trạng thái `NO_SHOW`, phân bổ lịch theo chi nhánh/phòng, hoa hồng và các role makeup, retoucher, lễ tân; seed không tạo dữ liệu giả cho những mục này.
+
+Admin quản lý địa chỉ cơ sở chính và các chi nhánh hiển thị tại **Thông tin studio → Liên hệ** (`/admin/settings`). Bấm **Thêm chi nhánh**, nhập tên và địa chỉ rồi **Lưu thay đổi**; footer public sẽ hiển thị danh sách này. Chi nhánh ở đây là thông tin liên hệ, chưa tham gia phân bổ lịch đặt chụp. Khi triển khai bản này lên môi trường khác, chạy `prisma migrate deploy` cho backend trước khi cập nhật ứng dụng.
+
+### Ảnh studio có ghi nguồn
+
+Chạy công cụ tại [tools/fetch_images/README.md](tools/fetch_images/README.md) để tải, kiểm tra và duyệt ảnh; sau đó chạy `cd backend && pnpm seed:imagery`. Lệnh chỉ hoạt động với PostgreSQL `lumora` trên máy local và S3 local hoặc Cloudflare R2 được cấp quyền. Nó tạo 4 portfolio demo từ 68 ảnh đã duyệt, 3 album bàn giao cho booking demo đã hoàn tất, gắn 21 cover gói phù hợp (gồm 11 ảnh từ nhiếp ảnh gia/studio Việt Nam), thay ảnh mặc định của trang chủ khi bản Website Builder chưa được Admin chỉnh sửa, và tạo trang `/photo-credits`. Chạy `pnpm seed:imagery:verify` để kiểm tra object storage và số ảnh. Nếu chạy `seed:fresh` sau đó, hãy chạy lại `seed:imagery` để phục hồi album booking demo.
 
 E2E có các ca sửa/xóa fixture nên phải dùng database riêng; runner sẽ từ chối database `lumora` đang chứa demo data:
 

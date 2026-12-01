@@ -1,0 +1,14 @@
+.git
+**/.git
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/.DS_Store
+.lumora-sync
+backend/.agents
+backend/.claude
+backend/.windsurf
+backend/test/ai-evals/reports

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "albums": [
+    {
+      "source_id": "we-wedding-editorial",
+      "slug": "demo-imagery-wedding-editorial",
+      "title": "Ảnh cưới giữa miền nắng gió",
+      "description": "Ảnh: Carlos Montesdeoca Hair & Makeup Studio / We Wedding Photo · CC BY-SA 2.0. Đã chuyển WebP và thu nhỏ.",
+      "cover_id": "30947a9a3551e95dd897",
+      "image_ids": [
+        "09a90389004953f76073",
+        "7dc0a14d0d29bc1b371d",
+        "890a41b55a94b6c29e04",
+        "bab67b584218f187210e",
+        "0862b90a6bbe432382b3",
+        "a4c132770cf5e5e32bc7",
+        "2aca9c9b525319cab984",
+        "30947a9a3551e95dd897",
+        "7bc5eba39db3a16ce9f3",
+        "6d197a129d083eebf19b",
+        "72adc840f15d11ee2eab",
+        "a6b55b2252597cd0a844",
+        "189f6112e13b0238dd3b",
+        "0dfcb03d2d8e530b91df",
+        "dea666ef7cbb0cf81055",
+        "531fa47ececa37f5a4db",
+        "1343624bc1a920515ed9",
+        "68d3027015691a925db8",
+        "20c46ebf9a11db0728b0",
+        "bf313b3060bebba468dd",
+        "e4daaed6b8684422899e"
+      ],
+      "previous_title": "Ảnh cưới giữa miền nắng gió · We Wedding Photo",
+      "previous_description": "Bộ ảnh cưới editorial ngoài trời của We Wedding Photo. Ảnh minh họa được cấp phép CC BY-SA 2.0; đã chuyển định dạng và thu nhỏ cho demo Lumora. Xem nguồn và giấy phép tại /photo-credits."
+    },
+    {
+      "source_id": "celine-maternity",
+      "slug": "demo-imagery-maternity-celine",
+      "title": "Chờ ngày con đến",
+      "description": "Ảnh: Tiomax80 · CC BY 2.0. Đã chuyển WebP và thu nhỏ.",
+      "cover_id": "0d1da17d9893764ced7b",
+      "image_ids": [
+        "6c713d301f195455a4e6",
+        "0d1da17d9893764ced7b",
+        "6b93c038dc90c30d04f5",
+        "06486ae552dd59fe915a",
+        "0b2b48d2911c22afca18",
+        "f6cf243375e5e322e40d",
+        "9e02afed979ee17153cc",
+        "1dacb62c75215d488869",
+        "d8011188973deec15d0c",
+        "7406bbbef13a280c8d12",
+        "276c68af64726b93762d",
+        "88f5e094ed0eab0da665",
+        "3f4a7ee51fc83e11f6ba",
+        "9ec7c852b36b60b9b8ed",
+        "86c6bb6ecb364fa52d22",
+        "64455423932bfe1b3dda",
+        "8babeecd90df7b2a5a44",
+        "8f148f8225696263a474",
+        "3ff0c07090667aa770b6"
+      ],
+      "previous_title": "Chờ ngày con đến · Tiomax80",
+      "previous_description": "Bộ ảnh mẹ bầu của Tiomax80, dùng làm dữ liệu minh họa. Ảnh được cấp phép CC BY 2.0; đã chuyển định dạng và thu nhỏ. Xem nguồn và giấy phép tại /photo-credits."
+    },
+    {
+      "source_id": "family-bzo-2009",
+      "slug": "demo-imagery-family-park",
+      "title": "Một ngày bên nhau",
+      "description": "Ảnh: bzo · CC BY-SA 2.0. Đã chuyển WebP và thu nhỏ.",
+      "cover_id": "09a3d4dca214c7c939e9",
+      "image_ids": [
+        "87ae9ef8da95f308bf9e",
+        "af24540d737a687d2de0",
+        "e768b922530f7e0a7d5f",
+        "1e2be35b9a76c5dad745",
+        "9f904c9a2bb45d951fbf",
+        "fc49e95f89e60b2378f1",
+        "796da966d0a08ef80705",
+        "e6d991767376c848f2bd",
+        "09a3d4dca214c7c939e9",
+        "f58e5d728bdc133e55bc",
+        "64b07329512513777c7f",
+        "d1dd1ab5d86b22c88e99",
+        "f41a4a98c32c4450e8aa",
+        "60ce07af8ffa57b1066a",
+        "43cfaebc46b0ad987a92",
+        "58e931f8aa13815a255d",
+        "27e03a82fc2b8283fd35",
+        "30b8d5b58de555626172",
+        "0c039aa0325510a35290",
+        "a4183321f5fc87a742c5",
+        "947d7f4f5d9f8417e51a",
+        "04978f4e76a3339d2fee"
+      ],
+      "previous_title": "Một ngày bên nhau · bzo",
+      "previous_description": "Bộ ảnh gia đình vui chơi ngoài trời do bzo chụp. Ảnh minh họa được cấp phép CC BY-SA 2.0; đã chuyển định dạng và thu nhỏ cho demo Lumora. Xem nguồn và giấy phép tại /photo-credits."
+    },
+    {
+      "source_id": "fashion-daniel-samen",
+      "slug": "demo-imagery-fashion-editorial",
+      "title": "Editorial mùa nắng",
+      "description": "Ảnh: Daniel Viero · CC BY 2.0. Đã chuyển WebP và thu nhỏ.",
+      "cover_id": "8d4b203f646fcad78ee2",
+      "image_ids": [
+        "ced4f5d96e4af3f7429f",
+        "914163586d812b3df286",
+        "c4375d5dce26cabdcc97",
+        "a1f1cb213de50a1e5690",
+        "8d4b203f646fcad78ee2",
+        "916b7c7ac9f68793e75f"
+      ],
+      "previous_title": "Editorial mùa nắng · Daniel Viero",
+      "previous_description": "Bộ ảnh thời trang editorial của Daniel Viero. Ảnh minh họa được cấp phép CC BY 2.0; đã chuyển định dạng và thu nhỏ cho demo Lumora. Xem nguồn và giấy phép tại /photo-credits."
+    }
+  ],
+  "package_covers": {
+    "cuoi-phim-truong": "09a90389004953f76073",
+    "cuoi-ngoai-canh": "7bc5eba39db3a16ce9f3",
+    "cuoi-tron-goi": "30947a9a3551e95dd897",
+    "gia-dinh-nho": "af24540d737a687d2de0",
+    "me-bau-moc": "276c68af64726b93762d",
+    "lookbook-thuong-hieu": "8d4b203f646fcad78ee2",
+    "chan-dung-co-ban": "914163586d812b3df286",
+    "chan-dung-thuong-hieu": "c4375d5dce26cabdcc97",
+    "gia-dinh-am-ap": "09a3d4dca214c7c939e9",
+    "me-bau-diu-dang": "6b93c038dc90c30d04f5",
+    "anh-the-tieu-chuan": "face0d21d55db7d27ef6",
+    "anh-cv-chuyen-nghiep": "c586ce56fb9813f2c30d",
+    "profile-ca-nhan": "77e55c619d697ed25df3",
+    "profile-chuyen-nghiep": "a15cb471dbe9436e67f4",
+    "san-pham-co-ban": "259a2b096958d2f1a278",
+    "ky-yeu-co-ban": "9faf232ccfd2c1059466",
+    "newborn-dau-doi": "9bf6ebc81ab20975a529",
+    "gia-dinh-dai-gia-dinh": "b14c023a05f62d70b4b8",
+    "ky-yeu-ngoai-troi": "bcef9a4cd4a72d617132",
+    "ky-yeu-tron-ngay": "65105aeafa3776b922d5",
+    "chien-dich-hinh-anh": "d718d5a0cef43255f167"
+  },
+  "replace_if": {
+    "cuoi-phim-truong": "/demo/curated/30947a9a3551e95dd897.webp",
+    "cuoi-tron-goi": "/demo/curated/1343624bc1a920515ed9.webp",
+    "chan-dung-co-ban": "http://localhost:3100/demo/ai-portrait-ivory.jpg",
+    "chan-dung-thuong-hieu": "http://localhost:3100/demo/ai-brand-founder.jpg",
+    "gia-dinh-am-ap": "http://localhost:3100/demo/ai-family-warm.jpg",
+    "me-bau-diu-dang": "http://localhost:3100/demo/ai-maternity-ivory.jpg"
+  },
+  "homepage_hero": "/demo/web-studio-shoot.jpg",
+  "booking_albums": [
+    {
+      "source_id": "we-wedding-editorial",
+      "package_slug": "cuoi-ngoai-canh",
+      "booking_code": "LM-DEMO-0512"
+    },
+    {
+      "source_id": "family-bzo-2009",
+      "package_slug": "gia-dinh-nho",
+      "booking_code": "LM-DEMO-0515"
+    },
+    {
+      "source_id": "celine-maternity",
+      "package_slug": "me-bau-moc",
+      "booking_code": "LM-DEMO-0542"
+    }
+  ],
+  "cover_images": [
+    "face0d21d55db7d27ef6",
+    "c586ce56fb9813f2c30d",
+    "77e55c619d697ed25df3",
+    "a15cb471dbe9436e67f4",
+    "259a2b096958d2f1a278",
+    "9faf232ccfd2c1059466",
+    "9bf6ebc81ab20975a529",
+    "b14c023a05f62d70b4b8",
+    "bcef9a4cd4a72d617132",
+    "65105aeafa3776b922d5",
+    "d718d5a0cef43255f167"
+  ]
+}
