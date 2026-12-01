@@ -21,6 +21,9 @@
     "db:seed:shoots": "pnpm --filter backend db:seed:shoots",
     "db:seed:knowledge": "pnpm --filter backend db:seed:knowledge",
     "db:seed:website": "pnpm --filter backend db:seed:website",
+    "seed": "pnpm --filter backend seed",
+    "seed:fresh": "pnpm --filter backend seed:fresh",
+    "seed:verify": "pnpm --filter backend seed:verify",
     "infra:up": "docker compose -f infra/compose.yaml up -d",
     "infra:down": "docker compose -f infra/compose.yaml down"
   },
