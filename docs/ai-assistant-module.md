@@ -65,6 +65,7 @@ Sự kiện SSE: `message.start`, `text.delta`, `tool.status`, `ui.block`, `quic
 - Mỗi tin nhắn: tối đa 1.000 ký tự, 6 lần tra cứu, 5 lần gọi model. Mỗi hội thoại: tối đa 40 tin. Ngân sách mặc định 0,1 USD/hội thoại và 5 USD/ngày (theo ngày giờ Việt Nam). Vượt giới hạn thì trợ lý chuyển sang chế độ dự phòng, chỉ hiện liên kết và thông tin liên hệ.
 - Tin nhắn lưu trong DB đã che email, số điện thoại và dãy số dài (`orchestrator/guards.ts → redact`).
 - Quy tắc an toàn nằm trong code (`system-prompt.ts`), không nằm trong phần admin chỉnh được.
+- Phạm vi chủ đề (Tự do / Linh hoạt / Cân bằng / Nghiêm ngặt) do admin chọn; câu ngoài phạm vi bị chặn trước khi tra cứu hay stream. Chi tiết: [ai-scope-strictness.md](ai-scope-strictness.md).
 - Khi deploy sau reverse proxy, cần cấu hình `trust proxy` để rate limit theo IP đúng (mục 11.1 của kế hoạch).
 
 ## Kiểm thử
