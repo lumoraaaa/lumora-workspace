@@ -29,6 +29,44 @@ Seed tạo studio, ba danh mục, tám gói công khai và một số dịch v�
 SEED_ADMIN_EMAIL=admin@example.local SEED_ADMIN_PASSWORD='your-strong-password' pnpm db:seed
 ```
 
+## Demo data
+
+Bộ seed demo chỉ chạy với `NODE_ENV=development` hoặc `test`, PostgreSQL `lumora` và S3 trên máy local. Cần chạy migration, seed cơ sở và bật `pnpm infra:up` trước. Không chạy bộ seed này trên production.
+
+```bash
+pnpm db:seed
+pnpm seed -- --preset=small       # Khoảng 60 booking để thử nhanh
+pnpm seed:fresh -- --preset=demo # Làm mới riêng dữ liệu demo và tạo khoảng 800 booking
+pnpm seed:verify                # Đếm bảng, kiểm tra lịch, tiền, review, FK
+```
+
+`seed` chạy lại không nhân đôi bản ghi. `seed:fresh` chỉ xóa các booking mang mã `LM-DEMO-*`, ảnh và dữ liệu phụ thuộc của chúng, ghi chú CRM và ngày nghỉ có đánh dấu demo; giữ nguyên dữ liệu khác. Gói dịch vụ, portfolio, bài viết và tài khoản demo được giữ và dùng lại. `demo` tạo khoảng 150 khách, 8 nhiếp ảnh gia active trên database local hiện tại, 25 gói, 800 booking tổng cộng, khoảng 300 review, hơn 700 ảnh booking, 20 portfolio và 8 bài viết. Con số chính xác phụ thuộc dữ liệu đã có. Dữ liệu tĩnh nằm ở `backend/prisma/demo/`; ảnh booking dùng S3 local.
+
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Admin | `admin@studio.demo` | `Demo@123` |
+| Nhiếp ảnh gia | `photographer@studio.demo` | `Demo@123` |
+| Khách hàng | `customer@studio.demo` | `Demo@123` |
+
+Kịch bản demo 5 phút theo màn hình hiện có:
+
+1. Đăng nhập Admin, mở `/admin` để xem booking, doanh thu và công việc gần đây; vào `/admin/bookings` lọc trạng thái và `/admin/customers` xem khách quen.
+2. Mở một booking hoàn tất, đối chiếu gói và dịch vụ thêm với tổng tiền; chuyển sang `/admin/payments`, `/admin/invoices` và `/admin/reviews`.
+3. Đăng nhập nhiếp ảnh gia, mở `/staff/schedule` xem lịch hôm nay, `/staff/bookings` xem việc được giao và `/staff/profile` xem thiết bị.
+4. Đăng nhập khách, mở `/account/bookings` xem lịch sắp tới và lịch đã hoàn tất; vào `/account/albums` xem ảnh, rồi `/account/support` xem yêu cầu hỗ trợ.
+5. Mở `/services`, `/portfolio` và `/blog` để giới thiệu phần nội dung công khai.
+
+Seed tuân theo cách thanh toán hiện có: trả **toàn bộ** ngay hoặc sau buổi chụp, không tạo cọc hay mã khuyến mãi. Hệ thống không có trạng thái `NO_SHOW`, chi nhánh/phòng, hoa hồng và các role makeup, retoucher, lễ tân; seed không tạo dữ liệu giả cho những mục này.
+
+E2E có các ca sửa/xóa fixture nên phải dùng database riêng; runner sẽ từ chối database `lumora` đang chứa demo data:
+
+```bash
+docker exec infra-postgres-1 createdb -U lumora lumora_e2e_demo
+DATABASE_URL=postgresql://lumora:lumora_local@localhost:5433/lumora_e2e_demo pnpm --filter backend exec prisma migrate deploy
+DATABASE_URL=postgresql://lumora:lumora_local@localhost:5433/lumora_e2e_demo AI_OPENAI_API_KEY='' AI_CHAT_PROVIDER=fake pnpm test:e2e
+docker exec infra-postgres-1 dropdb -U lumora lumora_e2e_demo
+```
+
 Khách đăng ký tại `/register`. Admin mời nhiếp ảnh gia ở `/admin/photographers`; thư mời xuất hiện trong Mailpit. Nhiếp ảnh gia đặt mật khẩu qua liên kết trong thư rồi đăng nhập.
 
 Để có dữ liệu Portfolio mẫu trong môi trường local, tạo tài khoản admin trước rồi chạy `pnpm db:seed:portfolio`. Lệnh này tải 29 ảnh vào S3 local và tạo 13 bộ ảnh, 3 NAG mẫu; chạy lại không tạo bản ghi trùng. Xem [hướng dẫn module Portfolio](docs/portfolio-module.md) để cấp mật khẩu tùy chọn cho NAG mẫu. Ảnh demo và nguồn ảnh được ghi tại [docs/demo-image-sources.md](docs/demo-image-sources.md). Nếu frontend không chạy tại `http://localhost:3100`, đặt `SEED_PUBLIC_ORIGIN` khi chạy `pnpm db:seed` để URL ảnh bìa gói chụp trỏ đúng origin.
@@ -83,7 +121,7 @@ pnpm build
 pnpm lint
 pnpm format:check
 pnpm test
-pnpm test:e2e  # cần PostgreSQL, Redis và Mailpit đang chạy
+pnpm test:e2e  # cần PostgreSQL, Redis, Mailpit và DATABASE_URL trỏ tới database lumora_e2e* riêng
 pnpm db:migrate
 pnpm infra:down
 ```
