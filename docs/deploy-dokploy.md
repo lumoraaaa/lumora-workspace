@@ -63,7 +63,7 @@ Settings → Git → GitHub → tạo GitHub App và cấp quyền cho **cả ba
 
 ## 4. Biến môi trường
 
-Tab Environment dùng **đúng tên biến của `backend/.env.example`**. Dokploy ghi chúng vào file `.env` cạnh compose; service `backend` nạp nguyên file (`env_file`). Thêm 3 biến riêng cho stack: `POSTGRES_PASSWORD` (tạo database, phải trùng mật khẩu trong `DATABASE_URL`), `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL` (frontend). `NODE_ENV=production` và `PORT=3101` được compose ép cố định cho backend.
+Tab Environment dùng **đúng tên biến của `backend/.env.example`**. Dokploy ghi chúng vào file `.env` cạnh compose; service `backend` nạp nguyên file (`env_file`). Thêm 2 biến riêng cho stack: `POSTGRES_PASSWORD` và `NEXT_PUBLIC_API_URL`. Compose tự đặt cho backend `DATABASE_URL` (ghép từ `POSTGRES_PASSWORD`), `REDIS_URL`, `NODE_ENV=production`, `PORT=3101`; khai báo các biến này trong Environment cũng bị ghi đè.
 
 ```env
 # Ứng dụng
@@ -71,14 +71,11 @@ APP_PUBLIC_URL=https://lumora.example.com
 CORS_ORIGIN=https://lumora.example.com
 AUTH_JWT_SECRET=<openssl rand -hex 32>
 
-# Database / Redis trong stack (hostname là tên service)
+# Database trong stack (chỉ chữ và số)
 POSTGRES_PASSWORD=<openssl rand -hex 24>
-DATABASE_URL=postgresql://lumora:<POSTGRES_PASSWORD>@postgres:5432/lumora?schema=public
-REDIS_URL=redis://redis:6379
 
 # Frontend
 NEXT_PUBLIC_API_URL=https://api.lumora.example.com/api/v1
-API_INTERNAL_URL=http://backend:3101/api/v1
 
 # SePay (production bắt buộc)
 PAYMENT_PROVIDER=sepay
@@ -122,7 +119,8 @@ SEED_PUBLIC_ORIGIN=https://lumora.example.com
 
 Lưu ý:
 
-- Dùng chuỗi hex cho mật khẩu Postgres để không phải mã hóa ký tự đặc biệt trong `DATABASE_URL`.
+- Dùng chuỗi hex cho `POSTGRES_PASSWORD` (ký tự đặc biệt làm hỏng `DATABASE_URL`).
+- Postgres chỉ đọc `POSTGRES_PASSWORD` lần đầu khởi tạo volume. Đổi mật khẩu về sau phải chạy trong container postgres: `psql -U lumora -d lumora -c "ALTER USER lumora WITH PASSWORD '<mới>';"`, nếu không backend báo `P1000`.
 - Backend ở production **từ chối khởi động** nếu thiếu cấu hình SePay, SMTP, S3, hoặc nếu `AI_RAG_INDEXER_ENABLED=true` mà không có `AI_OPENAI_API_KEY`.
 - `NEXT_PUBLIC_API_URL` được đóng vào bundle frontend lúc build: đổi thì phải **Deploy lại**.
 - Email đi vào mailpit trong stack, không tới người nhận thật (backend chưa hỗ trợ SMTP có đăng nhập).

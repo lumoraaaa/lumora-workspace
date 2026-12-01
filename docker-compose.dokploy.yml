@@ -2,9 +2,10 @@
 # Compose Path = ./docker-compose.dokploy.yml, BẬT "Enable Submodules".
 #
 # Biến môi trường: dán vào tab Environment đúng tên biến như backend/.env.example
-# (DATABASE_URL, REDIS_URL, STORAGE_S3_*, PAYMENT_*, MAIL_*, AI_*…) cộng thêm
-# POSTGRES_PASSWORD, NEXT_PUBLIC_API_URL, API_INTERNAL_URL. Dokploy ghi chúng vào
-# file .env cạnh file này; backend và frontend nạp nguyên file qua env_file.
+# (STORAGE_S3_*, PAYMENT_*, MAIL_*, AI_*…) cộng thêm POSTGRES_PASSWORD và
+# NEXT_PUBLIC_API_URL. Dokploy ghi chúng vào file .env cạnh file này; backend nạp
+# nguyên file qua env_file. DATABASE_URL, REDIS_URL, NODE_ENV, PORT của backend
+# do compose tự đặt.
 #
 # Domain (tab Domains): frontend:3100, backend:3101, mailpit:8025 (tùy chọn).
 
@@ -16,7 +17,7 @@ services:
     environment:
       POSTGRES_DB: lumora
       POSTGRES_USER: lumora
-      # Phải trùng mật khẩu trong DATABASE_URL.
+      # Chỉ dùng lúc khởi tạo volume lần đầu; đổi sau đó phải ALTER USER.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần đặt POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -87,6 +88,10 @@ services:
       # Cố định để domain trỏ đúng cổng và cookie bật Secure.
       NODE_ENV: production
       PORT: "3101"
+      # Ghép từ POSTGRES_PASSWORD (ghi đè giá trị trong .env) để luôn khớp với
+      # mật khẩu của container postgres. Mật khẩu chỉ nên gồm chữ và số.
+      DATABASE_URL: postgresql://lumora:${POSTGRES_PASSWORD}@postgres:5432/lumora?schema=public
+      REDIS_URL: redis://redis:6379
     expose: ["3101"]
     healthcheck:
       test:
