@@ -1,7 +1,12 @@
-# Lumora trên Dokploy: tạo service loại "Compose" từ repo lumora-workspace,
-# Compose Path = ./docker-compose.dokploy.yml và BẬT "Enable Submodules".
-# Biến môi trường đặt ở tab Environment; xem docs/deploy-dokploy.md.
-# Domain gán ở tab Domains: frontend:3100, backend:3101, s3:80 (mailpit:8025 nếu cần).
+# Lumora trên Dokploy: service loại "Compose" từ repo lumora-workspace,
+# Compose Path = ./docker-compose.dokploy.yml, BẬT "Enable Submodules".
+#
+# Biến môi trường: dán vào tab Environment đúng tên biến như backend/.env.example
+# (DATABASE_URL, REDIS_URL, STORAGE_S3_*, PAYMENT_*, MAIL_*, AI_*…) cộng thêm
+# POSTGRES_PASSWORD, NEXT_PUBLIC_API_URL, API_INTERNAL_URL. Dokploy ghi chúng vào
+# file .env cạnh file này; backend và frontend nạp nguyên file qua env_file.
+#
+# Domain (tab Domains): frontend:3100, backend:3101, mailpit:8025 (tùy chọn).
 
 services:
   postgres:
@@ -11,6 +16,7 @@ services:
     environment:
       POSTGRES_DB: lumora
       POSTGRES_USER: lumora
+      # Phải trùng mật khẩu trong DATABASE_URL.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Cần đặt POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -34,16 +40,29 @@ services:
       retries: 20
     networks: [default]
 
-  # Kho ảnh tương thích S3, lưu file trên volume. Trình duyệt tải ảnh trực tiếp
-  # bằng URL ký sẵn nên service này cần domain công khai (S3_URL).
+  # SMTP nội bộ để bắt email (backend chưa hỗ trợ SMTP có đăng nhập).
+  # Chỉ gán domain cho UI (cổng 8025) khi đã đặt MP_UI_AUTH=user:mật-khẩu.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      MP_UI_AUTH: ${MP_UI_AUTH:-}
+      MP_MAX_MESSAGES: 2000
+    expose: ["1025", "8025"]
+    networks: [default]
+
+  # Tùy chọn: tự host kho ảnh thay cho Cloudflare R2. Chỉ chạy khi đặt
+  # COMPOSE_PROFILES=local-s3; khi đó STORAGE_S3_ENDPOINT là domain công khai
+  # gán cho service này (cổng 80) và STORAGE_S3_REGION=us-east-1.
   s3:
+    profiles: ["local-s3"]
     image: andrewgaul/s3proxy@sha256:87662b2a5afcdfa5f478a1c61650bae4c87bbd15f6ff2823236bcfd66ef7fe04
     restart: unless-stopped
     environment:
       S3PROXY_ENDPOINT: http://0.0.0.0:80
-      S3PROXY_IDENTITY: ${S3_ACCESS_KEY:?Cần đặt S3_ACCESS_KEY}
-      S3PROXY_CREDENTIAL: ${S3_SECRET_KEY:?Cần đặt S3_SECRET_KEY}
-      S3PROXY_CORS_ALLOW_ORIGINS: ${APP_URL}
+      S3PROXY_IDENTITY: ${STORAGE_S3_ACCESS_KEY:-}
+      S3PROXY_CREDENTIAL: ${STORAGE_S3_SECRET_KEY:-}
+      S3PROXY_CORS_ALLOW_ORIGINS: ${APP_PUBLIC_URL:-}
       S3PROXY_CORS_ALLOW_METHODS: GET PUT HEAD
       S3PROXY_CORS_ALLOW_HEADERS: Content-Type
       JCLOUDS_PROVIDER: filesystem
@@ -51,17 +70,6 @@ services:
     volumes:
       - s3_data:/data
     expose: ["80"]
-    networks: [default]
-
-  # SMTP nội bộ để bắt email (backend chưa hỗ trợ SMTP có đăng nhập).
-  # Chỉ gán domain cho UI (cổng 8025) khi đã đặt MAILPIT_UI_AUTH.
-  mailpit:
-    image: axllent/mailpit:latest
-    restart: unless-stopped
-    environment:
-      MP_UI_AUTH: ${MAILPIT_UI_AUTH:-}
-      MP_MAX_MESSAGES: 2000
-    expose: ["1025", "8025"]
     networks: [default]
 
   backend:
@@ -74,43 +82,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    env_file: .env
     environment:
+      # Cố định để domain trỏ đúng cổng và cookie bật Secure.
       NODE_ENV: production
       PORT: "3101"
-      DATABASE_URL: postgresql://lumora:${POSTGRES_PASSWORD}@postgres:5432/lumora
-      REDIS_URL: redis://redis:6379
-      APP_PUBLIC_URL: ${APP_URL:?Cần đặt APP_URL}
-      CORS_ORIGIN: ${APP_URL}
-      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?Cần đặt AUTH_JWT_SECRET}
-      # Production bắt buộc SePay.
-      PAYMENT_PROVIDER: sepay
-      PAYMENT_SEPAY_BANK_CODE: ${PAYMENT_SEPAY_BANK_CODE:-}
-      PAYMENT_SEPAY_ACCOUNT_NUMBER: ${PAYMENT_SEPAY_ACCOUNT_NUMBER:-}
-      PAYMENT_SEPAY_ACCOUNT_NAME: ${PAYMENT_SEPAY_ACCOUNT_NAME:-}
-      PAYMENT_SEPAY_WEBHOOK_AUTH: ${PAYMENT_SEPAY_WEBHOOK_AUTH:-apikey}
-      PAYMENT_SEPAY_WEBHOOK_SECRET: ${PAYMENT_SEPAY_WEBHOOK_SECRET:-}
-      PAYMENT_SEPAY_API_KEY: ${PAYMENT_SEPAY_API_KEY:-}
-      PAYMENT_SEPAY_PAYMENT_CODE_PREFIX: ${PAYMENT_SEPAY_PAYMENT_CODE_PREFIX:-}
-      PAYMENT_SEPAY_REFUND_CODE_PREFIX: ${PAYMENT_SEPAY_REFUND_CODE_PREFIX:-}
-      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-mailpit}
-      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-1025}
-      MAIL_FROM: ${MAIL_FROM:?Cần đặt MAIL_FROM}
-      STORAGE_S3_ENDPOINT: ${S3_URL:?Cần đặt S3_URL}
-      STORAGE_S3_REGION: us-east-1
-      STORAGE_S3_BUCKET: ${S3_BUCKET:-lumora-media}
-      STORAGE_S3_ACCESS_KEY: ${S3_ACCESS_KEY}
-      STORAGE_S3_SECRET_KEY: ${S3_SECRET_KEY}
-      AI_CHAT_ENABLED: ${AI_CHAT_ENABLED:-false}
-      AI_CHAT_PROVIDER: ${AI_CHAT_PROVIDER:-anthropic}
-      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-}
-      AI_ANTHROPIC_API_KEY: ${AI_ANTHROPIC_API_KEY:-}
-      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
-      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-openai}
-      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
-      AI_EMBEDDING_DIMENSIONS: ${AI_EMBEDDING_DIMENSIONS:-}
-      # Indexer RAG cần AI_OPENAI_API_KEY khi chạy production.
-      AI_RAG_INDEXER_ENABLED: ${AI_RAG_INDEXER_ENABLED:-false}
-      SEED_PUBLIC_ORIGIN: ${APP_URL}
     expose: ["3101"]
     healthcheck:
       test:
@@ -129,14 +105,16 @@ services:
       context: .
       dockerfile: deploy/frontend.Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${API_URL:?Cần đặt API_URL}/api/v1
-        API_INTERNAL_URL: http://backend:3101/api/v1
+        # Đóng vào bundle lúc build: đổi giá trị thì phải Deploy lại.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Cần đặt NEXT_PUBLIC_API_URL}
+        API_INTERNAL_URL: ${API_INTERNAL_URL:-http://backend:3101/api/v1}
     restart: unless-stopped
     depends_on:
       - backend
+    # Không nạp cả .env: frontend không cần các bí mật của backend.
     environment:
       NODE_ENV: production
-      API_INTERNAL_URL: http://backend:3101/api/v1
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://backend:3101/api/v1}
     expose: ["3100"]
     networks: [default]
 

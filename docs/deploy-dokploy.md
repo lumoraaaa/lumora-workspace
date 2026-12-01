@@ -6,7 +6,8 @@ Toàn bộ hệ thống chạy trong một service **Compose** của Dokploy, d�
 | --- | --- | --- | --- |
 | `frontend` | Next.js | `lumora.example.com` | 3100 |
 | `backend` | NestJS API, tự chạy `prisma migrate deploy` khi khởi động | `api.lumora.example.com` | 3101 |
-| `s3` | Kho ảnh tương thích S3 (s3proxy, lưu trên volume) | `s3.lumora.example.com` | 80 |
+| Cloudflare R2 | Kho ảnh (bên ngoài stack) | `<ACCOUNT_ID>.r2.cloudflarestorage.com` | — |
+| `s3` | Tùy chọn: tự host kho ảnh bằng s3proxy thay cho R2 (`COMPOSE_PROFILES=local-s3`) | `s3.lumora.example.com` | 80 |
 | `postgres` | PostgreSQL 17 + pgvector | không mở ra ngoài | — |
 | `redis` | Redis 7 | không mở ra ngoài | — |
 | `mailpit` | SMTP nội bộ, bắt email | tùy chọn `mail.lumora.example.com` | 8025 |
@@ -16,7 +17,7 @@ File liên quan: `docker-compose.dokploy.yml`, `deploy/backend.Dockerfile`, `dep
 ## 1. Chuẩn bị
 
 - VPS Ubuntu 22.04/24.04, tối thiểu 2 vCPU, 4 GB RAM (build Next.js tốn RAM), 30 GB đĩa. Mở cổng 80, 443 và 3000 (bảng điều khiển Dokploy).
-- Một tên miền. Tạo 3 bản ghi `A` trỏ về IP VPS: `lumora`, `api`, `s3` (thêm `mail` nếu muốn xem email).
+- Một tên miền. Tạo bản ghi `A` trỏ về IP VPS: `lumora`, `api` (thêm `mail` nếu muốn xem email; thêm `s3` nếu tự host kho ảnh).
 - Frontend và API phải là **subdomain của cùng một tên miền**. Cookie đăng nhập dùng `SameSite=Lax` nên khác tên miền sẽ không đăng nhập được.
 
 Cài Dokploy trên VPS:
@@ -27,6 +28,25 @@ curl -sSL https://dokploy.com/install.sh | sh
 ```
 
 Mở `http://<IP-VPS>:3000`, tạo tài khoản quản trị.
+
+## 1b. Cloudflare R2
+
+1. Cloudflare → R2 → **Create bucket**, tên ví dụ `lumora-media`. Backend production **không tự tạo bucket**.
+2. R2 → **Manage API tokens** → Create API token, quyền **Object Read & Write**, giới hạn vào bucket trên. Lưu lại Access Key ID, Secret Access Key và endpoint `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
+3. Bucket → Settings → **CORS Policy**, dán (thay domain frontend):
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://lumora.example.com"],
+    "AllowedMethods": ["GET", "PUT", "HEAD"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Không cần bật Public access: ảnh được xem qua URL ký sẵn có thời hạn.
 
 ## 2. Kết nối GitHub
 
@@ -43,41 +63,69 @@ Settings → Git → GitHub → tạo GitHub App và cấp quyền cho **cả ba
 
 ## 4. Biến môi trường
 
-Tab Environment, dán và thay giá trị. Tạo chuỗi ngẫu nhiên bằng `openssl rand -hex 32` (chỉ dùng chữ và số cho mật khẩu Postgres để không phải mã hóa URL).
+Tab Environment dùng **đúng tên biến của `backend/.env.example`**. Dokploy ghi chúng vào file `.env` cạnh compose; service `backend` nạp nguyên file (`env_file`). Thêm 3 biến riêng cho stack: `POSTGRES_PASSWORD` (tạo database, phải trùng mật khẩu trong `DATABASE_URL`), `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL` (frontend). `NODE_ENV=production` và `PORT=3101` được compose ép cố định cho backend.
 
 ```env
-APP_URL=https://lumora.example.com
-API_URL=https://api.lumora.example.com
-S3_URL=https://s3.lumora.example.com
+# Ứng dụng
+APP_PUBLIC_URL=https://lumora.example.com
+CORS_ORIGIN=https://lumora.example.com
+AUTH_JWT_SECRET=<openssl rand -hex 32>
 
-POSTGRES_PASSWORD=<hex-ngẫu-nhiên>
-AUTH_JWT_SECRET=<hex-ngẫu-nhiên-64-ký-tự>
-S3_ACCESS_KEY=lumora
-S3_SECRET_KEY=<hex-ngẫu-nhiên>
-S3_BUCKET=lumora-media
-MAIL_FROM=Lumora <no-reply@lumora.example.com>
-# MAILPIT_UI_AUTH=admin:<mật-khẩu>   # bắt buộc nếu gán domain cho mailpit
+# Database / Redis trong stack (hostname là tên service)
+POSTGRES_PASSWORD=<openssl rand -hex 24>
+DATABASE_URL=postgresql://lumora:<POSTGRES_PASSWORD>@postgres:5432/lumora?schema=public
+REDIS_URL=redis://redis:6379
+
+# Frontend
+NEXT_PUBLIC_API_URL=https://api.lumora.example.com/api/v1
+API_INTERNAL_URL=http://backend:3101/api/v1
 
 # SePay (production bắt buộc)
+PAYMENT_PROVIDER=sepay
 PAYMENT_SEPAY_BANK_CODE=MBBank
-PAYMENT_SEPAY_ACCOUNT_NUMBER=<số-tài-khoản>
+PAYMENT_SEPAY_ACCOUNT_NUMBER=<số tài khoản>
 PAYMENT_SEPAY_ACCOUNT_NAME=<TÊN CHỦ TÀI KHOẢN>
+PAYMENT_SEPAY_PAYMENT_CODE_PREFIX=LMR
+PAYMENT_SEPAY_REFUND_CODE_PREFIX=LMHT
 PAYMENT_SEPAY_WEBHOOK_AUTH=apikey
-PAYMENT_SEPAY_API_KEY=<API key webhook đặt trong my.sepay.vn>
+PAYMENT_SEPAY_API_KEY=<trùng API Key nhập trên SePay>
+PAYMENT_SEPAY_WEBHOOK_SECRET=
+PAYMENT_SEPAY_QR_BASE_URL=https://qr.sepay.vn/img
 
-# Trợ lý AI (tùy chọn)
+# Email (mailpit trong stack)
+MAIL_SMTP_HOST=mailpit
+MAIL_SMTP_PORT=1025
+MAIL_FROM=Lumora <no-reply@example.com>
+# MP_UI_AUTH=admin:<mật khẩu>   # bắt buộc nếu gán domain cho mailpit
+
+# Cloudflare R2
+STORAGE_S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+STORAGE_S3_REGION=auto
+STORAGE_S3_BUCKET=lumora-media
+STORAGE_S3_ACCESS_KEY=<R2 Access Key ID>
+STORAGE_S3_SECRET_KEY=<R2 Secret Access Key>
+
+# Trợ lý AI
 AI_CHAT_ENABLED=false
 AI_CHAT_PROVIDER=anthropic
+AI_CHAT_MODEL=
 AI_ANTHROPIC_API_KEY=
+AI_EMBEDDING_PROVIDER=openai
+AI_EMBEDDING_MODEL=text-embedding-3-small
+AI_EMBEDDING_DIMENSIONS=1536
 AI_OPENAI_API_KEY=
 AI_RAG_INDEXER_ENABLED=false
+
+# Seed (dùng khi chạy lệnh seed trong container)
+SEED_PUBLIC_ORIGIN=https://lumora.example.com
 ```
 
 Lưu ý:
 
-- Backend ở production **từ chối khởi động** nếu thiếu cấu hình SePay, SMTP, S3 hoặc nếu bật indexer RAG (`AI_RAG_INDEXER_ENABLED=true`) mà không có `AI_OPENAI_API_KEY`.
-- `API_URL` được đóng vào bundle frontend lúc build. Đổi domain API thì phải **Deploy lại** để build lại frontend.
-- Email gửi qua `mailpit` trong stack: email không đi tới người nhận thật mà nằm trong giao diện mailpit. Backend hiện chưa hỗ trợ SMTP có đăng nhập (Gmail, Resend…).
+- Dùng chuỗi hex cho mật khẩu Postgres để không phải mã hóa ký tự đặc biệt trong `DATABASE_URL`.
+- Backend ở production **từ chối khởi động** nếu thiếu cấu hình SePay, SMTP, S3, hoặc nếu `AI_RAG_INDEXER_ENABLED=true` mà không có `AI_OPENAI_API_KEY`.
+- `NEXT_PUBLIC_API_URL` được đóng vào bundle frontend lúc build: đổi thì phải **Deploy lại**.
+- Email đi vào mailpit trong stack, không tới người nhận thật (backend chưa hỗ trợ SMTP có đăng nhập).
 
 ## 5. Gán domain
 
@@ -87,7 +135,7 @@ Tab Domains → Add Domain cho từng service, bật HTTPS, Certificate: Let's E
 | --- | --- | --- | --- |
 | frontend | `lumora.example.com` | 3100 | `/` |
 | backend | `api.lumora.example.com` | 3101 | `/` |
-| s3 | `s3.lumora.example.com` | 80 | `/` |
+| s3 (chỉ khi tự host, không dùng với R2) | `s3.lumora.example.com` | 80 | `/` |
 | mailpit (tùy chọn) | `mail.lumora.example.com` | 8025 | `/` |
 
 Không bật Isolated Deployments. Dokploy tự thêm nhãn Traefik và mạng `dokploy-network` cho service có domain.
@@ -126,13 +174,17 @@ Push code lên các repo, cập nhật con trỏ submodule trong `lumora-workspa
 
 ## 10. Sao lưu
 
-Dữ liệu nằm trong volume `postgres_data`, `s3_data`, `redis_data`. Sao lưu tối thiểu database:
+Dữ liệu nằm trong volume `postgres_data`, `redis_data` (và `s3_data` nếu tự host ảnh). Sao lưu tối thiểu database:
 
 ```bash
 docker exec $(docker ps -qf name=postgres) pg_dump -U lumora lumora | gzip > lumora-$(date +%F).sql.gz
 ```
 
-và thư mục volume `s3_data` (ảnh).
+Ảnh nằm trên Cloudflare R2 (hoặc volume `s3_data` nếu tự host).
+
+## Tự host kho ảnh thay cho R2
+
+Thêm vào Environment: `COMPOSE_PROFILES=local-s3`, `STORAGE_S3_ENDPOINT=https://s3.lumora.example.com`, `STORAGE_S3_REGION=us-east-1`, `STORAGE_S3_ACCESS_KEY`/`STORAGE_S3_SECRET_KEY` là chuỗi tự đặt; tạo bản ghi DNS `s3` và gán domain cho service `s3` cổng 80. Production không tự tạo bucket; với s3proxy, bucket là một thư mục trong volume nên tạo bằng: `docker exec $(docker ps -qf name=s3) mkdir -p /data/lumora-media`.
 
 ## Kiểm thử trước khi deploy
 
