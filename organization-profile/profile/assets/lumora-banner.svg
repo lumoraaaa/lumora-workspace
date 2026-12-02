@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Lumora</title>
+  <desc id="desc">Banner màu kem và nâu theo nhận diện Lumora</desc>
+  <rect width="1200" height="320" fill="#f9f7f1"/>
+  <path d="M0 250 C240 210 450 310 700 255 S1000 190 1200 240 V320 H0Z" fill="#eadfcd"/>
+  <path d="M0 0 H1200 V45 C950 100 760 15 520 60 S180 105 0 52Z" fill="#eee7d9"/>
+  <circle cx="1050" cy="122" r="170" fill="#d5c5ab" opacity=".35"/>
+  <circle cx="1050" cy="122" r="125" fill="none" stroke="#ba9e69" opacity=".6"/>
+  <text x="90" y="129" fill="#2f2117" font-family="Georgia,serif" font-size="72" letter-spacing="16">LUMORA</text>
+  <text x="94" y="166" fill="#8e6126" font-family="Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="7">PHOTO STUDIO</text>
+  <line x1="94" y1="192" x2="530" y2="192" stroke="#ba9e69" stroke-width="2"/>
+  <text x="94" y="233" fill="#2f2117" font-family="Georgia,serif" font-size="24">Những điều thân thương ở lại trong ảnh</text>
+</svg>

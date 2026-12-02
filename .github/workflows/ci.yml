@@ -1,0 +1,48 @@
+name: Verify workspace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workspace and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.17.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Prepare non-production build configuration
+        run: |
+          cp backend/.env.example backend/.env
+          cp frontend/.env.example frontend/.env.local
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Backend unit tests
+        run: pnpm test
+
+      - name: Frontend typecheck
+        run: pnpm --filter frontend exec tsc --noEmit
+
+      - name: Build
+        run: pnpm build

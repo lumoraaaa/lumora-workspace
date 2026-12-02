@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 .DS_Store
 infra/data/
+docs/report/qa/
+docs/website-screenshots-export/
+docs/Lumora-website-screenshots.zip
+docs/Lumora-website-screenshots/

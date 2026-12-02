@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-labelledby="title">
+  <title id="title">Docker</title>
+  <!-- Glyph: Simple Icons, CC0-1.0, https://raw.githubusercontent.com/simple-icons/simple-icons/b272c440b09ea0d2518bc5f3f27bfd028382dcde/icons/docker.svg -->
+  <rect x="0.5" y="0.5" width="55" height="55" rx="12" fill="#f9f7f1" stroke="#ded3bf"/>
+  <path d="M20.5 5A2.5 2.5 0 0 0 18 7.5 2.5 2.5 0 0 0 15.5 5H12v2a3 3 0 0 0 3 3h1.5v1.5H15A4.5 4.5 0 0 1 10.5 7V5H4a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h11a4 4 0 0 0 4-4v-5h2a3 3 0 0 0 3-3V5Z" fill="#2496ED" transform="translate(10.6 10.6) scale(1.45)"/>
+</svg>

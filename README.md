@@ -1,6 +1,10 @@
 # Lumora
 
-Nền tảng dịch vụ chụp ảnh cho một studio. Hiện có xác thực, phân quyền, cấu hình studio, danh mục/gói chụp, portfolio, bài viết, Media, không gian làm việc cho nhiếp ảnh gia, đặt lịch với hai cách thanh toán toàn bộ: ngay khi đặt (giữ lịch 30 phút) hoặc sau buổi chụp, qua QR (sandbox khi chạy local).
+**Nền tảng đặt lịch và quản lý dịch vụ chụp ảnh trực tuyến tích hợp trí tuệ nhân tạo** — đồ án ngành Công nghệ phần mềm tại Trường Đại học Giao thông vận tải TP. Hồ Chí Minh (UTH).
+
+Website: [lumora.kdigital.vn](https://lumora.kdigital.vn/) · [Frontend](https://github.com/lumoraaaa/lumora-fe) · [Backend](https://github.com/lumoraaaa/lumora-be) · [Tài liệu kỹ thuật](docs/README.md)
+
+Workspace chứa cấu hình phát triển và triển khai, hai Git submodule, migration/seed, sơ đồ và tài liệu. Sản phẩm hiện có trang công khai, tài khoản khách hàng, không gian nhiếp ảnh gia và quản trị viên; đặt lịch và thanh toán toàn bộ bằng hai lựa chọn (trả ngay hoặc sau buổi chụp); album giao ảnh, portfolio, bài viết, Website Builder và trợ lý AI tư vấn chỉ đọc dữ liệu nghiệp vụ.
 
 ## Yêu cầu
 
@@ -42,11 +46,7 @@ pnpm seed:verify                # Đếm bảng, kiểm tra lịch, tiền, revi
 
 `seed` chạy lại không nhân đôi bản ghi. `seed:fresh` chỉ xóa các booking mang mã `LM-DEMO-*`, ảnh và dữ liệu phụ thuộc của chúng, ghi chú CRM và ngày nghỉ có đánh dấu demo; giữ nguyên dữ liệu khác. Gói dịch vụ, portfolio, bài viết và tài khoản demo được giữ và dùng lại. `demo` tạo khoảng 150 khách, 8 nhiếp ảnh gia active trên database local hiện tại, 25 gói, 800 booking tổng cộng, khoảng 300 review, hơn 700 ảnh booking, 20 portfolio và 8 bài viết. Con số chính xác phụ thuộc dữ liệu đã có. Dữ liệu tĩnh nằm ở `backend/prisma/demo/`; ảnh booking dùng S3 local.
 
-| Vai trò | Email | Mật khẩu |
-| --- | --- | --- |
-| Admin | `admin@studio.demo` | `Demo@123` |
-| Nhiếp ảnh gia | `photographer@studio.demo` | `Demo@123` |
-| Khách hàng | `customer@studio.demo` | `Demo@123` |
+Seed local tạo tài khoản demo cho ba role. Đặt `SEED_DEMO_PASSWORD` khi seed; không dùng tài khoản hoặc mật khẩu demo trên production. Chỉ cấp tài khoản trải nghiệm giới hạn quyền qua kênh riêng và không công khai thông tin đăng nhập quản trị của website triển khai.
 
 Kịch bản demo 5 phút theo màn hình hiện có:
 
@@ -93,7 +93,7 @@ Thành viên & phân quyền: `/admin/members` để mời quản trị viên ho
 
 Đánh giá và hỗ trợ: khách đánh giá booking hoàn tất ở trang chi tiết đơn, gửi và theo dõi yêu cầu tại `/account/support`; admin kiểm duyệt tại `/admin/reviews` và xử lý ticket tại `/admin/support`. Xem [hướng dẫn module hậu mãi](docs/reviews-support.md).
 
-Trợ lý AI tư vấn: widget trên trang công khai và `/account`, cấu hình tại `/admin/ai/settings`. Tắt mặc định; đặt `AI_CHAT_ENABLED=true` và `AI_ANTHROPIC_API_KEY`, hoặc `AI_CHAT_PROVIDER=openai` với `AI_OPENAI_API_KEY` (hoặc `AI_CHAT_PROVIDER=fake` để chạy demo không cần key). Xem [hướng dẫn module trợ lý AI](docs/ai-assistant-module.md) và [kế hoạch](docs/AI_ASSISTANT_PLAN.md).
+Trợ lý AI tư vấn: widget trên trang công khai và `/account`, cấu hình tại `/admin/ai/settings`. Tắt mặc định; đặt `AI_CHAT_ENABLED=true` và `AI_ANTHROPIC_API_KEY`, hoặc `AI_CHAT_PROVIDER=openai` với `AI_OPENAI_API_KEY` (hoặc `AI_CHAT_PROVIDER=fake` chỉ trên local/test). Xem [hướng dẫn module trợ lý AI](docs/ai-assistant-module.md) và [kế hoạch](docs/AI_ASSISTANT_PLAN.md).
 
 Kho tri thức (RAG) cho trợ lý được quản lý tại `/admin/ai/knowledge`, với Playground và trang giám sát đi kèm.
 
@@ -109,7 +109,7 @@ Lịch trống công khai của gói chụp được tính từ dữ liệu th�
 
 Khách hàng đăng nhập có thể chọn dịch vụ bổ sung và tạo đơn tại `/booking`, xem lịch sử tại `/account/bookings`, hủy trước giờ chụp hoặc gửi yêu cầu đổi lịch. Admin quản lý add-on trong trang chỉnh sửa gói, cấu hình hạn đổi lịch và xử lý yêu cầu ở chi tiết đơn. API ghi nhận giá gói/add-on tại thời điểm đặt và kiểm tra xung đột slot trước khi xác nhận. Khi đặt, khách chọn thanh toán ngay hoặc sau buổi chụp; xem [hai cách thanh toán](docs/payment-options.md).
 
-Đơn thanh toán ngay hiện QR ngay sau khi đặt và tự hủy nếu quá 30 phút chưa trả. Đơn thanh toán sau: khi nhiếp ảnh gia hoàn tất buổi chụp, admin hoặc người được phân công mở QR cho khách chuyển khoản **toàn bộ**. Webhook SePay (HMAC-SHA256 hoặc API Key) đối chiếu mã và số tiền, ghi nhận một lần; khách và nhân viên thấy trạng thái trong hệ thống. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); đặt `PAYMENT_PROVIDER=sepay` và các biến `SEPAY_*` để dùng tài khoản thật. Admin đối soát giao dịch tại `/admin/payments`. Đơn đã trả trước bị hủy được hoàn theo mốc hủy của studio. Xem [hai cách thanh toán](docs/payment-options.md) và [chi tiết PaymentModule](docs/payment-module.md).
+Đơn thanh toán ngay hiện QR ngay sau khi đặt và tự hủy nếu quá 30 phút chưa trả. Đơn thanh toán sau: khi nhiếp ảnh gia hoàn tất buổi chụp, admin hoặc người được phân công mở QR cho khách chuyển khoản **toàn bộ**. Webhook SePay (HMAC-SHA256 hoặc API Key) đối chiếu mã và số tiền, ghi nhận một lần; khách và nhân viên thấy trạng thái trong hệ thống. Local mặc định dùng sandbox (`PAYMENT_PROVIDER=sandbox`); production dùng `PAYMENT_PROVIDER=sepay` và các biến `PAYMENT_SEPAY_*` trong [mẫu môi trường backend](https://github.com/lumoraaaa/lumora-be/blob/main/.env.example). Admin đối soát giao dịch tại `/admin/payments`. Đơn đã trả trước bị hủy được hoàn theo mốc hủy của studio. Xem [hai cách thanh toán](docs/payment-options.md) và [chi tiết PaymentModule](docs/payment-module.md).
 
 Kiểm tra dịch vụ:
 
@@ -136,6 +136,7 @@ Prisma schema nằm ở `backend/prisma/schema.prisma`, migration trong `backend
 
 ## Tài liệu thiết kế đầy đủ
 
+- [Chỉ mục tài liệu kỹ thuật](docs/README.md): kiến trúc, cơ sở dữ liệu, UML, nghiệp vụ, API, AI, kiểm thử, triển khai và hướng dẫn sử dụng.
 - [SRS Lumora](docs/SRS-Lumora.md): yêu cầu, luồng nghiệp vụ, quy tắc, phân quyền và kiểm thử nghiệm thu cho toàn sản phẩm.
 - [Báo cáo thiết kế hệ thống](docs/bao-cao-thiet-ke-he-thong.md): kiến trúc, use case và lược đồ lớp đầy đủ, kèm giải thích từng use case và lớp.
 - [Nguồn sơ đồ](docs/diagrams/README.md): cách cập nhật và dựng lại bốn hình SVG. Ba sơ đồ chính không chia theo phase.

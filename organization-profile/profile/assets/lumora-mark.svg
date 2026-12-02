@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 82" role="img" aria-labelledby="title">
+  <title id="title">Lumora Photo Studio</title>
+  <rect width="360" height="82" rx="12" fill="#f9f7f1"/>
+  <circle cx="41" cy="41" r="28" fill="none" stroke="#ba9e69" stroke-width="1.5"/>
+  <text x="41" y="51" text-anchor="middle" fill="#8e6126" font-family="Georgia,serif" font-size="29" font-style="italic">L</text>
+  <text x="84" y="39" fill="#2f2117" font-family="Georgia,serif" font-size="28" letter-spacing="6">LUMORA</text>
+  <text x="86" y="59" fill="#8e6126" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="5">PHOTO STUDIO</text>
+</svg>
