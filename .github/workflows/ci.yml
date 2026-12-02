@@ -42,7 +42,9 @@ jobs:
         run: pnpm test
 
       - name: Frontend typecheck
-        run: pnpm --filter frontend exec tsc --noEmit
+        run: |
+          pnpm --filter frontend exec next typegen
+          pnpm --filter frontend exec tsc --noEmit
 
       - name: Build
         run: pnpm build
