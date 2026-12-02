@@ -1,6 +1,6 @@
 # Checklist đồng bộ GitHub
 
-Trạng thái ngày 02/12/2026: đã cập nhật Description, Website và Topics của bốn repository; đã cập nhật Website của Organization. Repository public `.github` đã được chủ dự án tạo và profile đã push đến commit `b9807e7`. Chưa ghim repo, chưa đổi avatar và chưa phát hành `v1.0.0`.
+Trạng thái ngày 02/12/2026: đã cập nhật Description, Website và Topics của bốn repository; đã cập nhật Website của Organization. Repository public `.github` đã được chủ dự án tạo và profile đã push đến commit `b9807e7`. CI workspace đạt trên commit `8b9c4ae`. Avatar và ghim repo vẫn cần thao tác trên giao diện GitHub; trạng thái phát hành xem mục Releases của workspace.
 
 ## Trước khi đồng bộ
 
@@ -19,4 +19,4 @@ Trạng thái ngày 02/12/2026: đã cập nhật Description, Website và Topic
 
 ## Release
 
-Đối chiếu các điều kiện trong [bản nháp release notes](../docs/releases/v1.0.0-draft.md). Chỉ sau khi tất cả điều kiện nghiệm thu được đáp ứng mới tạo tag/release `v1.0.0` với tên **Lumora — Capstone Release**. Không đưa mật khẩu tài khoản demo, secret hoặc tài khoản Admin production vào release notes.
+Đối chiếu [release notes](../docs/releases/v1.0.0.md) và [checklist nghiệm thu](../docs/releases/v1.0.0-draft.md). Mốc mã nguồn `v1.0.0` không thay thế kiểm thử thanh toán thật, khôi phục backup production hoặc xác nhận quyền sử dụng ảnh. Không đưa mật khẩu tài khoản demo, secret hoặc tài khoản Admin production vào release notes.

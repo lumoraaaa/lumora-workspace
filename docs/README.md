@@ -2,6 +2,8 @@
 
 Đây là chỉ mục tài liệu của [lumora-workspace](../README.md). Các hướng dẫn dưới đây mô tả mã nguồn hiện tại; khi tài liệu kế hoạch và code khác nhau, kiểm tra implementation trong `backend/src` và `frontend/` trước khi trình bày đồ án.
 
+Phiên bản bảo vệ đồ án: [Release notes `v1.0.0`](releases/v1.0.0.md).
+
 | Nhóm | Tài liệu |
 | --- | --- |
 | Yêu cầu & kiến trúc hệ thống | [SRS](SRS-Lumora.md) · [Báo cáo thiết kế](bao-cao-thiet-ke-he-thong.md) · [Sơ đồ tổng thể và nguồn chỉnh sửa](diagrams/README.md) |
